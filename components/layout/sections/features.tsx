@@ -50,7 +50,7 @@ const featureList: FeaturesProps[] = [
 export const FeaturesSection = () => {
   return (
     <section id="features" className="container py-24 sm:py-32">
-      <h2 className="text-lg text-primary text-center mb-2 tracking-wider">
+      <h2 className="text-3xl text-primary text-center mb-2 tracking-wider">
         Features
       </h2>
 
