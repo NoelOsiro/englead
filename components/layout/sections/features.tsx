@@ -11,65 +11,63 @@ interface FeaturesProps {
 const featureList: FeaturesProps[] = [
   {
     icon: "TabletSmartphone",
-    title: "Mobile Friendly",
+    title: "Mobile-first by design",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam, consectetur.",
+      "A responsive experience for engineers who need to access their CPD record on the go.",
   },
   {
-    icon: "BadgeCheck",
-    title: "Social Proof",
+    icon: "ContactRound",
+    title: "Member profiles",
     description:
-      "Lorem ipsum dolor sit amet consectetur. Natus consectetur, odio ea accusamus aperiam.",
+      "Authenticated profiles connect member information to the correct organization and CPD history.",
   },
   {
-    icon: "Goal",
-    title: "Targeted Content",
+    icon: "ListChecks",
+    title: "An append-only record",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. odio ea accusamus aperiam.",
+      "Entries are preserved; corrections and verification update the audit trail instead of rewriting history.",
   },
   {
-    icon: "PictureInPicture",
-    title: "Strong Visuals",
+    icon: "Settings2",
+    title: "Rules that can change",
     description:
-      "Lorem elit. A odio velit cum aliquam. Natus consectetur dolores, odio ea accusamus aperiam.",
+      "CPD categories, points and annual targets are configurable. Seeded values remain placeholders pending IEK and EBK confirmation.",
   },
   {
-    icon: "MousePointerClick",
-    title: "Clear CTA",
+    icon: "ShieldCheck",
+    title: "Organization-scoped access",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing. odio ea accusamus consectetur.",
+      "Supabase authentication and row-level security protect member data and keep access tied to roles and organization.",
   },
   {
-    icon: "Newspaper",
-    title: "Clear Headline",
+    icon: "GraduationCap",
+    title: "Reviewed, educational content",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam. Natus consectetur.",
+      "The planned learning streams require subject-matter review. Their material is educational and is not legal advice.",
   },
 ];
 
 export const FeaturesSection = () => {
   return (
     <section id="features" className="container py-24 sm:py-32">
-      <h2 className="text-3xl text-primary text-center mb-2 tracking-wider">
-        Features
+      <h2 className="mb-2 text-center text-3xl tracking-wider text-primary">
+        Platform principles
       </h2>
 
-      <h2 className="text-3xl md:text-4xl text-center font-bold mb-4">
-        What Makes Us Different
+      <h2 className="mb-4 text-center text-3xl font-bold md:text-4xl">
+        Built for accountable professional development
       </h2>
 
-      <h3 className="md:w-1/2 mx-auto text-xl text-center text-muted-foreground mb-8">
-        Lorem ipsum dolor, sit amet consectetur adipisicing elit. Voluptatem
-        fugiat, odit similique quasi sint reiciendis quidem iure veritatis optio
-        facere tenetur.
+      <h3 className="mx-auto mb-8 text-center text-xl text-muted-foreground md:w-1/2">
+        The foundation keeps identity, CPD calculations and review status connected, with privacy and expert oversight in view.
       </h3>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {featureList.map(({ icon, title, description }) => (
           <div key={title}>
-            <Card className="h-full bg-background border-0 shadow-none">
-              <CardHeader className="flex justify-center items-center">
-                <div className="bg-primary/20 p-2 rounded-full ring-8 ring-primary/10 mb-4">
+            <Card className="h-full border-0 bg-background shadow-none">
+              <CardHeader className="flex items-center justify-center">
+                <div className="mb-4 rounded-full bg-primary/20 p-2 ring-8 ring-primary/10">
                   <Icon
                     name={icon as keyof typeof icons}
                     size={24}
@@ -81,7 +79,7 @@ export const FeaturesSection = () => {
                 <CardTitle>{title}</CardTitle>
               </CardHeader>
 
-              <CardContent className="text-muted-foreground text-center">
+              <CardContent className="text-center text-muted-foreground">
                 {description}
               </CardContent>
             </Card>

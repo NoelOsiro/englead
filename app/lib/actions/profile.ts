@@ -13,7 +13,7 @@ export async function updateProfile(formData: FormData) {
     redirect("/sign-in")
   }
 
-  const { data: profile } = await (supabase as any)
+  const { data: profile } = await supabase
     .from("profiles")
     .select("*")
     .eq("user_id", user.id)
@@ -33,7 +33,7 @@ export async function updateProfile(formData: FormData) {
     updated_at: new Date().toISOString(),
   }
 
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("profiles")
     .upsert(updates)
 

@@ -1,5 +1,4 @@
-import DiscordIcon from "@/components/icons/discord-icon";
-import { Button } from "@/components/ui/button";
+import { AuthLinks } from "@/components/auth-links";
 import {
   Card,
   CardContent,
@@ -7,36 +6,34 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Landmark } from "lucide-react";
 
 export const CommunitySection = () => {
   return (
-    <section id="community" className="py-12 ">
+    <section id="community" className="py-12">
       <hr className="border-secondary" />
       <div className="container py-20 sm:py-20">
-        <div className="lg:w-[60%] mx-auto">
-          <Card className="bg-background border-none shadow-none text-center flex flex-col items-center justify-center">
+        <div className="mx-auto lg:w-[60%]">
+          <Card className="flex flex-col items-center justify-center border-none bg-background text-center shadow-none">
             <CardHeader>
-              <CardTitle className="text-4xl md:text-5xl font-bold flex flex-col items-center">
-                <DiscordIcon />
-                <div>
-                  Ready to join this
-                  <span className="text-transparent pl-2 bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text">
-                    Community?
+              <CardTitle className="flex flex-col items-center text-4xl font-bold md:text-5xl">
+                <Landmark aria-hidden="true" className="mb-4 size-10 text-primary" />
+                <span>
+                  Build a clearer
+                  <span className="bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text pl-2 text-transparent">
+                    CPD record
                   </span>
-                </div>
+                </span>
               </CardTitle>
             </CardHeader>
-            <CardContent className="lg:w-[80%] text-xl text-muted-foreground">
-              Join our vibrant Discord community! Connect, share, and grow with
-              like-minded enthusiasts. Click to dive in! 🚀
+            <CardContent className="text-xl text-muted-foreground lg:w-[80%]">
+              Create your member account to start using the EngLead Kenya CPD foundation.
             </CardContent>
 
             <CardFooter>
-              <Button asChild>
-                <a href="https://discord.com/" target="_blank">
-                  Join Discord
-                </a>
-              </Button>
+              <div className="w-full">
+                <AuthLinks prominent />
+              </div>
             </CardFooter>
           </Card>
         </div>

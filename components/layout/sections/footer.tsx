@@ -5,113 +5,45 @@ import Link from "next/link";
 export const FooterSection = () => {
   return (
     <footer id="footer" className="container py-24 sm:py-32">
-      <div className="p-10 bg-card border border-secondary rounded-2xl">
-        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-x-12 gap-y-8">
+      <div className="rounded-2xl border border-secondary bg-card p-10">
+        <div className="grid grid-cols-2 gap-x-12 gap-y-8 md:grid-cols-4 xl:grid-cols-6">
           <div className="col-span-full xl:col-span-2">
-            <Link href="#" className="flex font-bold items-center">
-              <ChevronsDownIcon className="w-9 h-9 mr-2 bg-gradient-to-tr from-primary via-primary/70 to-primary rounded-lg border border-secondary" />
-
-              <h3 className="text-2xl">Shadcn</h3>
+            <Link href="/" className="flex items-center font-bold">
+              <ChevronsDownIcon aria-hidden="true" className="mr-2 size-9 rounded-lg border border-secondary bg-gradient-to-tr from-primary via-primary/70 to-primary" />
+              <span className="text-2xl">EngLead Kenya</span>
             </Link>
+            <p className="mt-3 max-w-xs text-sm text-muted-foreground">
+              Continuing professional development for engineers in Kenya.
+            </p>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-lg">Contact</h3>
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Github
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Twitter
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Instagram
-              </Link>
-            </div>
+            <h3 className="text-lg font-bold">Platform</h3>
+            <Link href="#benefits" className="opacity-60 hover:opacity-100">CPD foundation</Link>
+            <Link href="#services" className="opacity-60 hover:opacity-100">MVP streams</Link>
+            <Link href="#team" className="opacity-60 hover:opacity-100">How it works</Link>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-lg">Platforms</h3>
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                iOS
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Android
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Web
-              </Link>
-            </div>
+            <h3 className="text-lg font-bold">Your account</h3>
+            <Link href="/sign-up" className="opacity-60 hover:opacity-100">Create account</Link>
+            <Link href="/sign-in" className="opacity-60 hover:opacity-100">Sign in</Link>
+            <Link href="/dashboard" className="opacity-60 hover:opacity-100">Dashboard</Link>
           </div>
 
           <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-lg">Help</h3>
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Contact Us
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                FAQ
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Feedback
-              </Link>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="font-bold text-lg">Socials</h3>
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Twitch
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Discord
-              </Link>
-            </div>
-
-            <div>
-              <Link href="#" className="opacity-60 hover:opacity-100">
-                Dribbble
-              </Link>
-            </div>
+            <h3 className="text-lg font-bold">Information</h3>
+            <Link href="#faq" className="opacity-60 hover:opacity-100">CPD FAQ</Link>
+            <Link href="#roadmap" className="opacity-60 hover:opacity-100">MVP and roadmap</Link>
+            <Link href="#contact" className="opacity-60 hover:opacity-100">Getting started</Link>
           </div>
         </div>
 
         <Separator className="my-6" />
-        <section className="">
-          <h3 className="">
-            &copy; 2024 Designed and developed by
-            <Link
-              target="_blank"
-              href="https://github.com/leoMirandaa"
-              className="text-primary transition-all border-primary hover:border-b-2 ml-1"
-            >
-              Leo Miranda
-            </Link>
-          </h3>
+        <section>
+          <p className="text-sm text-muted-foreground">
+            © {new Date().getFullYear()} EngLead Kenya. Built by Manya Firm Technologies Ltd.
+          </p>
         </section>
       </div>
     </footer>

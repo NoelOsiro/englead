@@ -10,53 +10,51 @@ interface BenefitsProps {
 
 const benefitList: BenefitsProps[] = [
   {
-    icon: "Blocks",
-    title: "Build Brand Trust",
+    icon: "BookOpenCheck",
+    title: "One CPD ledger",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam. Natus consectetur dolores.",
+      "Keep eligible professional development activity together in a member-level, append-only record.",
   },
   {
-    icon: "LineChart",
-    title: "More Leads",
+    icon: "SlidersHorizontal",
+    title: "Configurable rules",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam, natus consectetur.",
+      "Apply organization-specific activity categories and points-per-hour rules without hard-coding them into the interface.",
   },
   {
-    icon: "Wallet",
-    title: "Higher Conversions",
+    icon: "ClipboardCheck",
+    title: "Clear review status",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. Natus consectetur. A odio velit cum aliquam",
+      "Distinguish pending entries from verified activity, with reviewer decisions recorded for accountability.",
   },
   {
-    icon: "Sparkle",
-    title: "Test Marketing Ideas",
+    icon: "UserRoundCheck",
+    title: "Member-first access",
     description:
-      "Lorem ipsum dolor sit amet consectetur adipisicing elit. A odio velit cum aliquam. Natus consectetur dolores.",
+      "Start with authenticated member profiles and organization-scoped access designed for a mobile-first experience.",
   },
 ];
 
 export const BenefitsSection = () => {
   return (
     <section id="benefits" className="container py-24 sm:py-32">
-      <div className="grid lg:grid-cols-2 place-items-center lg:gap-24">
+      <div className="grid place-items-center lg:grid-cols-2 lg:gap-24">
         <div className="text-center">
-          <h2 className="text-3xl text-primary mb-2 tracking-wider">Benefits</h2>
+          <h2 className="mb-2 text-3xl tracking-wider text-primary">The foundation</h2>
 
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Your Shortcut to Success
+          <h2 className="mb-4 text-3xl font-bold md:text-4xl">
+            CPD that is easier to follow
           </h2>
-          <p className="text-xl text-muted-foreground mb-8">
-            Lorem ipsum dolor sit amet consectetur, adipisicing elit. Non
-            ducimus reprehenderit architecto rerum similique facere odit
-            deleniti necessitatibus quo quae.
+          <p className="mb-8 text-xl text-muted-foreground">
+            Learning activity, configurable rules and review status come together around one clear record of professional development.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-4 w-full">
+        <div className="grid w-full gap-4 lg:grid-cols-2">
           {benefitList.map(({ icon, title, description }, index) => (
             <Card
               key={title}
-              className="bg-muted/50 dark:bg-card hover:bg-background transition-all delay-75 group/number"
+              className="group/number bg-muted/50 transition-all delay-75 hover:bg-background dark:bg-card"
             >
               <CardHeader>
                 <div className="flex justify-between">
@@ -66,7 +64,7 @@ export const BenefitsSection = () => {
                     color="hsl(var(--primary))"
                     className="mb-6 text-primary"
                   />
-                  <span className="text-5xl text-muted-foreground/15 font-medium transition-all delay-75 group-hover/number:text-muted-foreground/30">
+                  <span className="text-5xl font-medium text-muted-foreground/15 transition-all delay-75 group-hover/number:text-muted-foreground/30">
                     0{index + 1}
                   </span>
                 </div>

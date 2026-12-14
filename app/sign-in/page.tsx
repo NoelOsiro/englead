@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { useEffect, useState, Suspense } from "react"
+import { Suspense } from "react"
 import {
   Card,
   CardContent,
@@ -21,12 +21,7 @@ function SignInForm() {
   const searchParams = useSearchParams()
   const error = searchParams.get("error")
   const message = searchParams.get("message")
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (error) setErrorMessage(error)
-    else if (message) setErrorMessage(message)
-  }, [error, message])
+  const errorMessage = error ?? message
 
   return (
     <Card className="w-full max-w-md">
@@ -59,7 +54,7 @@ function SignInForm() {
       </CardContent>
       <CardFooter className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground text-center">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link href="/sign-up" className="text-primary underline-offset-4 hover:underline">
             Sign up
           </Link>

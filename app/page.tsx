@@ -12,30 +12,20 @@ import { TeamSection } from "@/components/layout/sections/team";
 import { TestimonialSection } from "@/components/layout/sections/testimonial";
 
 export const metadata = {
-  title: "Shadcn - Landing template",
-  description: "Free Shadcn landing page for developers",
+  title: "EngLead Kenya | CPD for Kenyan Engineers",
+  description:
+    "A mobile-first CPD platform foundation for engineers in Kenya, with member profiles, configurable rules and an auditable continuing professional development ledger.",
   openGraph: {
     type: "website",
-    url: "https://github.com/nobruf/shadcn-landing-page.git",
-    title: "Shadcn - Landing template",
-    description: "Free Shadcn landing page for developers",
-    images: [
-      {
-        url: "https://res.cloudinary.com/dbzv9xfjp/image/upload/v1723499276/og-images/shadcn-vue.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Shadcn - Landing template",
-      },
-    ],
+    title: "EngLead Kenya | CPD for Kenyan Engineers",
+    description:
+      "Build multidisciplinary professional skills and keep eligible CPD activity in one accountable record.",
   },
   twitter: {
-    card: "summary_large_image",
-    site: "https://github.com/nobruf/shadcn-landing-page.git",
-    title: "Shadcn - Landing template",
-    description: "Free Shadcn landing page for developers",
-    images: [
-      "https://res.cloudinary.com/dbzv9xfjp/image/upload/v1723499276/og-images/shadcn-vue.jpg",
-    ],
+    card: "summary",
+    title: "EngLead Kenya | CPD for Kenyan Engineers",
+    description:
+      "A CPD-centred platform foundation for the engineering profession in Kenya.",
   },
 };
 

@@ -12,10 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"]
-type LedgerEntry = Database["public"]["Tables"]["cpd_ledger"]["Row"]
 type CpdMemberSummary = Database["public"]["Views"]["cpd_member_summary"]["Row"]
 type CpdTarget = Database["public"]["Tables"]["cpd_targets"]["Row"]
-type CpdRule = Database["public"]["Tables"]["cpd_rules"]["Row"]
 type Org = Database["public"]["Tables"]["orgs"]["Row"]
 
 export default async function DashboardPage() {
@@ -27,8 +25,6 @@ export default async function DashboardPage() {
   }
 
   const currentYear = new Date().getFullYear()
-  const searchParamsError = ""
-
   // Fetch profile
   const { data: profile } = await supabase
     .from("profiles")

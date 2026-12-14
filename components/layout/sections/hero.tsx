@@ -1,10 +1,8 @@
 "use client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
 import { useTheme } from "next-themes";
 import Image from "next/image";
-import Link from "next/link";
+import { AuthLinks } from "@/components/auth-links";
 
 export const HeroSection = () => {
   const { theme } = useTheme();
@@ -14,47 +12,28 @@ export const HeroSection = () => {
         <div className="flex w-full flex-col items-center gap-7 text-center sm:gap-8">
           <Badge variant="outline" className="py-2 text-sm">
             <span className="mr-2 text-primary">
-              <Badge>New</Badge>
+              <Badge>CPD</Badge>
             </span>
-            <span>Design is out now!</span>
+            <span>Professional development, made trackable</span>
           </Badge>
 
           <h1 className="mx-auto max-w-4xl text-balance text-3xl font-bold leading-[1.08] tracking-tight sm:text-5xl md:text-6xl">
-            <span className="block">Experience</span>
+            <span className="block">Your engineering practice</span>
             <span>
-              the{" "}
-              <span className="bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text px-1 text-transparent">
-                Shadcn
-              </span>{" "}
-              landing page
+              deserves a clearer <span className="bg-gradient-to-r from-[#D247BF] to-primary bg-clip-text px-1 text-transparent">CPD path</span>
             </span>
           </h1>
 
           <p className="mx-auto max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground sm:text-xl">
-            We&apos;re more than just a tool, we&apos;re a community of passionate
-            creators. Get access to exclusive resources, tutorials, and support.
+            EngLead Kenya helps engineers build multidisciplinary skills and keep eligible continuing professional development in one accountable record.
           </p>
 
           <div className="flex w-full max-w-md flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Button className="w-full font-bold group/arrow sm:w-48">
-              Get Started
-              <ArrowRight className="ml-2 size-5 transition-transform group-hover/arrow:translate-x-1" />
-            </Button>
-
-            <Button
-              asChild
-              variant="secondary"
-              className="w-full font-bold sm:w-48"
-            >
-              <Link
-                href="https://github.com/nobruf/shadcn-landing-page.git"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Github respository
-              </Link>
-            </Button>
+            <AuthLinks prominent />
           </div>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            A mobile-first CPD platform designed for the professional needs of engineers in Kenya.
+          </p>
         </div>
 
         <div className="relative mt-8 w-full sm:mt-12">
@@ -68,7 +47,7 @@ export const HeroSection = () => {
                 ? "/hero-image-light.jpeg"
                 : "/hero-image-dark.jpeg"
             }
-            alt="Music dashboard preview showing album artwork and playlists"
+            alt="Generic template dashboard visual retained as an illustrative placeholder for EngLead Kenya"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-lg bg-gradient-to-b from-transparent to-background sm:h-20" />
         </div>

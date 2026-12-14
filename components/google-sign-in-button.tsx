@@ -2,15 +2,11 @@
 
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
 export function GoogleSignInButton() {
   const [supabase] = useState(() => createClient())
 
-  useEffect(() => {
-    // Ensure the browser client is initialized
-    // eslint-disable-next-line @typescript-eslint/no-empty-function
-  }, [])
 
   const handleGoogleSignIn = async () => {
     const origin = window.location.origin
