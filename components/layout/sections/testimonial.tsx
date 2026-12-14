@@ -14,103 +14,66 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Star } from "lucide-react";
 
-interface ReviewProps {
-  image: string;
+interface WorkflowProps {
   name: string;
-  userName: string;
-  comment: string;
-  rating: number;
+  stage: string;
+  description: string;
 }
 
-const reviewList: ReviewProps[] = [
+const workflowList: WorkflowProps[] = [
   {
-    image: "https://github.com/shadcn.png",
-    name: "John Doe",
-    userName: "Product Manager",
-    comment:
-      "Wow NextJs + Shadcn is awesome!. This template lets me change colors, fonts and images to match my brand identity. ",
-    rating: 5.0,
+    name: "Record the activity",
+    stage: "Member entry",
+    description:
+      "An eligible CPD activity is associated with the member and the organization on their profile.",
   },
   {
-    image: "https://github.com/shadcn.png",
-    name: "Sophia Collins",
-    userName: "Cybersecurity Analyst",
-    comment:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna. ",
-    rating: 4.8,
-  },
-
-  {
-    image: "https://github.com/shadcn.png",
-    name: "Adam Johnson",
-    userName: "Chief Technology Officer",
-    comment:
-      "Lorem ipsum dolor sit amet,exercitation. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.",
-    rating: 4.9,
+    name: "Apply the rule",
+    stage: "Calculation",
+    description:
+      "The active rule for that activity and date determines its category and points, rather than a client-supplied total.",
   },
   {
-    image: "https://github.com/shadcn.png",
-    name: "Ethan Parker",
-    userName: "Data Scientist",
-    comment:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod labore et dolore magna aliqua. Ut enim ad minim veniam.",
-    rating: 5.0,
+    name: "Keep it auditable",
+    stage: "Append-only ledger",
+    description:
+      "Entries are retained as a history. Platform completions and member-submitted entries follow different trusted paths.",
   },
   {
-    image: "https://github.com/shadcn.png",
-    name: "Ava Mitchell",
-    userName: "IT Project Manager",
-    comment:
-      "Lorem ipsum dolor sit amet, tempor incididunt  aliqua. Ut enim ad minim veniam, quis nostrud incididunt consectetur adipiscing elit.",
-    rating: 5.0,
-  },
-  {
-    image: "https://github.com/shadcn.png",
-    name: "Isabella Reed",
-    userName: "DevOps Engineer",
-    comment:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.",
-    rating: 4.9,
+    name: "Review when needed",
+    stage: "Verification",
+    description:
+      "Member-submitted entries begin pending; authorized reviewers can verify or reject them within their organization.",
   },
 ];
 
 export const TestimonialSection = () => {
   return (
     <section id="testimonials" className="container py-24 sm:py-32">
-      <div className="text-center mb-8">
-        <h2 className="text-lg text-primary text-center mb-2 tracking-wider">
-          Testimonials
+      <div className="mb-8 text-center">
+        <h2 className="mb-2 text-lg text-primary tracking-wider">
+          How the ledger works
         </h2>
 
-        <h2 className="text-3xl md:text-4xl text-center font-bold mb-4">
-          Hear What Our 1000+ Clients Say
+        <h2 className="mb-4 text-3xl font-bold md:text-4xl">
+          One record, with a clear history
         </h2>
+        <p className="mx-auto max-w-2xl text-muted-foreground">
+          These are product workflow illustrations, not user testimonials. Portraits are generic template artwork, not IEK member profiles.
+        </p>
       </div>
 
       <Carousel
-        opts={{
-          align: "start",
-        }}
-        className="relative w-[80%] sm:w-[90%] lg:max-w-screen-xl mx-auto"
+        opts={{ align: "start" }}
+        className="relative mx-auto w-[80%] sm:w-[90%] lg:max-w-screen-xl"
       >
         <CarouselContent>
-          {reviewList.map((review) => (
-            <CarouselItem
-              key={review.name}
-              className="md:basis-1/2 lg:basis-1/3"
-            >
-              <Card className="bg-muted/50 dark:bg-card">
+          {workflowList.map((step) => (
+            <CarouselItem key={step.name} className="md:basis-1/2 lg:basis-1/3">
+              <Card className="h-full bg-muted/50 dark:bg-card">
                 <CardContent className="pt-6 pb-0">
-                  <div className="flex gap-1 pb-6">
-                    <Star className="size-4 fill-primary text-primary" />
-                    <Star className="size-4 fill-primary text-primary" />
-                    <Star className="size-4 fill-primary text-primary" />
-                    <Star className="size-4 fill-primary text-primary" />
-                    <Star className="size-4 fill-primary text-primary" />
-                  </div>
-                  {`"${review.comment}"`}
+                  <p>{step.description}</p>
                 </CardContent>
 
                 <CardHeader>
@@ -118,14 +81,14 @@ export const TestimonialSection = () => {
                     <Avatar>
                       <AvatarImage
                         src="https://avatars.githubusercontent.com/u/75042455?v=4"
-                        alt="radix"
+                        alt="Generic template profile artwork, not an IEK member"
                       />
-                      <AvatarFallback>SV</AvatarFallback>
+                      <AvatarFallback>CPD</AvatarFallback>
                     </Avatar>
 
                     <div className="flex flex-col">
-                      <CardTitle className="text-lg">{review.name}</CardTitle>
-                      <CardDescription>{review.userName}</CardDescription>
+                      <CardTitle className="text-lg">{step.name}</CardTitle>
+                      <CardDescription>{step.stage}</CardDescription>
                     </div>
                   </div>
                 </CardHeader>

@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,132 +9,101 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Check } from "lucide-react";
+import Link from "next/link";
 
-enum PopularPlan {
-  NO = 0,
-  YES = 1,
-}
-
-interface PlanProps {
+interface PhaseProps {
   title: string;
-  popular: PopularPlan;
-  price: number;
+  status: string;
   description: string;
+  points: string[];
   buttonText: string;
-  benefitList: string[];
+  href: string;
 }
 
-const plans: PlanProps[] = [
+const phases: PhaseProps[] = [
   {
-    title: "Free",
-    popular: 0,
-    price: 0,
-    description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
-    buttonText: "Start Free Trial",
-    benefitList: [
-      "1 team member",
-      "1 GB storage",
-      "Upto 2 pages",
-      "Community support",
-      "AI assistance",
+    title: "Phase 0 foundation",
+    status: "Foundation",
+    description: "Identity, organization scope and core CPD records.",
+    points: [
+      "Member authentication and profiles",
+      "IEK seeded as the default organization",
+      "CPD ledger, rules and annual targets",
     ],
+    buttonText: "Create an account",
+    href: "/sign-up",
   },
   {
-    title: "Premium",
-    popular: 1,
-    price: 45,
-    description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
-    buttonText: "Get starterd",
-    benefitList: [
-      "4 team member",
-      "8 GB storage",
-      "Upto 6 pages",
-      "Priority support",
-      "AI assistance",
+    title: "MVP learning scope",
+    status: "MVP scope",
+    description: "Multidisciplinary learning connected to CPD tracking.",
+    points: [
+      "Contracts & Law",
+      "Government & Policy",
+      "Professional Ethics",
+      "SME-reviewed educational content",
     ],
+    buttonText: "Explore the platform",
+    href: "#services",
   },
   {
-    title: "Enterprise",
-    popular: 0,
-    price: 120,
-    description:
-      "Lorem ipsum dolor sit, amet ipsum consectetur adipisicing elit.",
-    buttonText: "Contact US",
-    benefitList: [
-      "10 team member",
-      "20 GB storage",
-      "Upto 10 pages",
-      "Phone & email support",
-      "AI assistance",
+    title: "Planned later phases",
+    status: "Roadmap",
+    description: "Potential additions are not represented as live MVP features.",
+    points: [
+      "CE Pathway portfolio workflows and mentor matching",
+      "Finance & Economics and International Competitiveness streams",
+      "AI tutor and external evidence workflows",
+      "External integrations, subject to availability",
+      "Contract Clause Checker, subject to legal review",
     ],
+    buttonText: "Read the FAQ",
+    href: "#faq",
   },
 ];
 
 export const PricingSection = () => {
   return (
-    <section className="container py-24 sm:py-32">
-      <h2 className="text-lg text-primary text-center mb-2 tracking-wider">
-        Pricing
+    <section id="roadmap" className="container py-24 sm:py-32">
+      <h2 className="mb-2 text-center text-lg text-primary tracking-wider">
+        Scope and roadmap
       </h2>
 
-      <h2 className="text-3xl md:text-4xl text-center font-bold mb-4">
-        Get unlimitted access
+      <h2 className="mb-4 text-center text-3xl font-bold md:text-4xl">
+        What belongs in the MVP
       </h2>
 
-      <h3 className="md:w-1/2 mx-auto text-xl text-center text-muted-foreground pb-14">
-        Lorem ipsum dolor sit amet consectetur adipisicing reiciendis.
+      <h3 className="mx-auto pb-14 text-center text-xl text-muted-foreground md:w-1/2">
+        No pricing or feature availability is implied here. Phase 0 is the foundation; learning capabilities are defined as MVP scope, while later additions remain planned.
       </h3>
 
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-4">
-        {plans.map(
-          ({ title, popular, price, description, buttonText, benefitList }) => (
-            <Card
-              key={title}
-              className={
-                popular === PopularPlan?.YES
-                  ? "drop-shadow-xl shadow-black/10 dark:shadow-white/10 border-[1.5px] border-primary lg:scale-[1.1]"
-                  : ""
-              }
-            >
-              <CardHeader>
-                <CardTitle className="pb-2">{title}</CardTitle>
+      <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+        {phases.map(({ title, status, description, points, buttonText, href }) => (
+          <Card key={title} className="h-full">
+            <CardHeader>
+              <Badge variant="secondary" className="mb-2 w-fit">{status}</Badge>
+              <CardTitle className="pb-2">{title}</CardTitle>
+              <CardDescription className="pb-4">{description}</CardDescription>
+            </CardHeader>
 
-                <CardDescription className="pb-4">
-                  {description}
-                </CardDescription>
+            <CardContent className="flex">
+              <ul className="flex flex-col gap-4">
+                {points.map((point) => (
+                  <li key={point} className="flex items-start">
+                    <Check aria-hidden="true" className="mr-2 mt-1 shrink-0 text-primary" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            </CardContent>
 
-                <div>
-                  <span className="text-3xl font-bold">${price}</span>
-                  <span className="text-muted-foreground"> /month</span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="flex">
-                <div className="space-y-4">
-                  {benefitList.map((benefit) => (
-                    <span key={benefit} className="flex">
-                      <Check className="text-primary mr-2" />
-                      <h3>{benefit}</h3>
-                    </span>
-                  ))}
-                </div>
-              </CardContent>
-
-              <CardFooter>
-                <Button
-                  variant={
-                    popular === PopularPlan?.YES ? "default" : "secondary"
-                  }
-                  className="w-full"
-                >
-                  {buttonText}
-                </Button>
-              </CardFooter>
-            </Card>
-          )
-        )}
+            <CardFooter className="mt-auto">
+              <Button asChild className="w-full" variant="secondary">
+                <Link href={href}>{buttonText}</Link>
+              </Button>
+            </CardFooter>
+          </Card>
+        ))}
       </div>
     </section>
   );

@@ -13,7 +13,7 @@ export async function createLedgerEntry(formData: FormData) {
     redirect("/sign-in")
   }
 
-  const { data: profile } = await (supabase as any)
+  const { data: profile } = await supabase
     .from("profiles")
     .select("org_id")
     .eq("user_id", user.id)
@@ -28,7 +28,7 @@ export async function createLedgerEntry(formData: FormData) {
   const occurredOn = formData.get("occurred_on") as string
   const notes = (formData.get("notes") as string) || null
 
-  const { data: rule } = await (supabase as any)
+  const { data: rule } = await supabase
     .from("cpd_rules")
     .select("label, points_per_hour")
     .eq("activity_type", activityType)
@@ -43,10 +43,10 @@ export async function createLedgerEntry(formData: FormData) {
     hours: hours,
     occurred_on: occurredOn,
     notes: notes,
-    source: "manual",
+    source: "manual" as const,
   }
 
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("cpd_ledger")
     .insert(insert)
 

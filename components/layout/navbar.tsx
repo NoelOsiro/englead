@@ -1,5 +1,5 @@
 "use client";
-import { ChevronsDown, Link as LinkIcon, Menu } from "lucide-react";
+import { ChevronsDown, Menu } from "lucide-react";
 import React from "react";
 import {
   Sheet,
@@ -35,38 +35,24 @@ interface FeatureProps {
 }
 
 const routeList: RouteProps[] = [
-  {
-    href: "#testimonials",
-    label: "Testimonials",
-  },
-  {
-    href: "#team",
-    label: "Team",
-  },
-  {
-    href: "#contact",
-    label: "Contact",
-  },
-  {
-    href: "#faq",
-    label: "FAQ",
-  },
+  { href: "#services", label: "CPD streams" },
+  { href: "#team", label: "The platform" },
+  { href: "#roadmap", label: "MVP & roadmap" },
+  { href: "#faq", label: "FAQ" },
 ];
 
 const featureList: FeatureProps[] = [
   {
-    title: "Showcase Your Value ",
-    description: "Highlight how your product solves user problems.",
+    title: "A single CPD ledger",
+    description: "Keep eligible activity and review status in one append-only record.",
   },
   {
-    title: "Build Trust",
-    description:
-      "Leverages social proof elements to establish trust and credibility.",
+    title: "Configurable CPD rules",
+    description: "Set organization-scoped categories, points and annual targets.",
   },
   {
-    title: "Capture Leads",
-    description:
-      "Make your lead capture form visually appealing and strategically.",
+    title: "Member-first access",
+    description: "Authenticated profiles with role- and organization-scoped access.",
   },
 ];
 
@@ -74,30 +60,28 @@ export const Navbar = () => {
   const [isOpen, setIsOpen] = React.useState(false);
   return (
     <header className="sticky top-4 z-40 mx-auto flex w-[92%] max-w-7xl items-center justify-between rounded-2xl border border-secondary bg-card p-2 shadow-inner sm:w-[88%]">
-      <Link href="/" className="font-bold text-lg flex items-center">
-        <ChevronsDown className="bg-gradient-to-tr border-secondary from-primary via-primary/70 to-primary rounded-lg w-9 h-9 mr-2 border text-white" />
-        Shadcn
+      <Link href="/" className="flex items-center text-lg font-bold">
+        <ChevronsDown aria-hidden="true" className="mr-2 size-9 rounded-lg border border-secondary bg-gradient-to-tr from-primary via-primary/70 to-primary text-white" />
+        <span>EngLead Kenya</span>
       </Link>
-      {/* <!-- Mobile --> */}
       <div className="flex items-center lg:hidden">
         <Sheet open={isOpen} onOpenChange={setIsOpen}>
           <SheetTrigger asChild>
-            <Menu
-              onClick={() => setIsOpen(!isOpen)}
-              className="cursor-pointer lg:hidden"
-            />
+            <button type="button" aria-label="Open navigation menu" className="cursor-pointer lg:hidden">
+              <Menu aria-hidden="true" />
+            </button>
           </SheetTrigger>
 
           <SheetContent
             side="left"
-            className="flex flex-col justify-between rounded-tr-2xl rounded-br-2xl bg-card border-secondary"
+            className="flex flex-col justify-between rounded-tr-2xl rounded-br-2xl border-secondary bg-card"
           >
             <div>
               <SheetHeader className="mb-4 ml-4">
                 <SheetTitle className="flex items-center">
-                  <Link href="/" className="flex items-center">
-                    <ChevronsDown className="bg-gradient-to-tr border-secondary from-primary via-primary/70 to-primary rounded-lg w-9 h-9 mr-2 border text-white" />
-                    Shadcn
+                  <Link href="/" className="flex items-center" onClick={() => setIsOpen(false)}>
+                    <ChevronsDown aria-hidden="true" className="mr-2 size-9 rounded-lg border border-secondary bg-gradient-to-tr from-primary via-primary/70 to-primary text-white" />
+                    EngLead Kenya
                   </Link>
                 </SheetTitle>
               </SheetHeader>
@@ -117,9 +101,8 @@ export const Navbar = () => {
               </div>
             </div>
 
-            <SheetFooter className="flex-col sm:flex-col justify-start items-start">
+            <SheetFooter className="flex-col items-start justify-start sm:flex-col">
               <Separator className="mb-2" />
-
               <ToggleTheme />
               <AuthLinks />
             </SheetFooter>
@@ -127,34 +110,26 @@ export const Navbar = () => {
         </Sheet>
       </div>
 
-      {/* <!-- Desktop --> */}
-      <NavigationMenu className="hidden lg:block mx-auto">
+      <NavigationMenu className="mx-auto hidden lg:block">
         <NavigationMenuList>
           <NavigationMenuItem>
             <NavigationMenuTrigger className="bg-card text-base">
-              Features
+              Platform
             </NavigationMenuTrigger>
             <NavigationMenuContent>
               <div className="grid w-[600px] grid-cols-2 gap-5 p-4">
                 <Image
                   src="https://avatars.githubusercontent.com/u/75042455?v=4"
-                  alt="RadixLogo"
+                  alt="Generic template artwork retained as a placeholder in the platform menu"
                   className="h-full w-full rounded-md object-cover"
                   width={600}
                   height={600}
                 />
                 <ul className="flex flex-col gap-2">
                   {featureList.map(({ title, description }) => (
-                    <li
-                      key={title}
-                      className="rounded-md p-3 text-sm hover:bg-muted"
-                    >
-                      <p className="mb-1 font-semibold leading-none text-foreground">
-                        {title}
-                      </p>
-                      <p className="line-clamp-2 text-muted-foreground">
-                        {description}
-                      </p>
+                    <li key={title} className="rounded-md p-3 text-sm hover:bg-muted">
+                      <p className="mb-1 font-semibold leading-none text-foreground">{title}</p>
+                      <p className="line-clamp-2 text-muted-foreground">{description}</p>
                     </li>
                   ))}
                 </ul>
@@ -165,7 +140,7 @@ export const Navbar = () => {
           <NavigationMenuItem>
             {routeList.map(({ href, label }) => (
               <NavigationMenuLink key={href} asChild>
-                <Link href={href} className="text-base px-2">
+                <Link href={href} className="px-2 text-base">
                   {label}
                 </Link>
               </NavigationMenuLink>
@@ -174,19 +149,9 @@ export const Navbar = () => {
         </NavigationMenuList>
       </NavigationMenu>
 
-      <div className="hidden lg:flex">
+      <div className="hidden items-center gap-3 lg:flex">
         <ToggleTheme />
         <AuthLinks />
-
-        <Button asChild size="sm" variant="ghost" aria-label="View on GitHub">
-          <Link
-            aria-label="View on GitHub"
-            href="https://github.com/nobruf/shadcn-landing-page.git"
-            target="_blank"
-          >
-            <LinkIcon className="size-5" />
-          </Link>
-        </Button>
       </div>
     </header>
   );
