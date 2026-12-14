@@ -34,7 +34,7 @@ export function AuthLinks() {
 
   if (userId) {
     return (
-      <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+      <div className="flex w-full flex-row items-center gap-3 whitespace-nowrap sm:w-auto">
         <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-primary transition-colors">
           Dashboard
         </Link>
@@ -51,7 +51,7 @@ export function AuthLinks() {
   }
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+    <div className="flex w-full flex-row items-center gap-3 whitespace-nowrap sm:w-auto">
       <Link href="/sign-in" className="text-sm text-muted-foreground hover:text-primary transition-colors">
         Sign in
       </Link>

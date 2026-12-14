@@ -175,7 +175,7 @@ export const TeamSection = () => {
   };
 
   return (
-    <section id="team" className="container w-full py-16 text-center sm:py-24 lg:w-[75%] lg:py-32">
+    <section id="team" className="mx-auto w-full max-w-[68rem] px-4 py-16 text-center sm:py-24 lg:py-32">
       <div className="text-center mb-8">
         <h2 className="text-lg text-primary text-center mb-2 tracking-wider">
           Team

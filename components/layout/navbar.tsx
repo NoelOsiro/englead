@@ -1,5 +1,5 @@
 "use client";
-import { ChevronsDown, Link as LinkIcon, Menu } from "lucide-react";
+import { ChevronsDown, Menu } from "lucide-react";
 import React from "react";
 import {
   Sheet,
@@ -174,19 +174,9 @@ export const Navbar = () => {
         </NavigationMenuList>
       </NavigationMenu>
 
-      <div className="hidden lg:flex">
+      <div className="hidden items-center gap-3 lg:flex">
         <ToggleTheme />
         <AuthLinks />
-
-        <Button asChild size="sm" variant="ghost" aria-label="View on GitHub">
-          <Link
-            aria-label="View on GitHub"
-            href="https://github.com/nobruf/shadcn-landing-page.git"
-            target="_blank"
-          >
-            <LinkIcon className="size-5" />
-          </Link>
-        </Button>
       </div>
     </header>
   );
