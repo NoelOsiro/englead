@@ -1,7 +1,6 @@
 "use client"
 
 import { signUp } from "@/app/lib/actions/auth"
-import { GoogleSignInButton } from "@/components/google-sign-in-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -54,7 +53,6 @@ function SignUpForm() {
             Sign up
           </Button>
         </form>
-        <GoogleSignInButton />
         {message && (
           <p className="text-sm text-muted-foreground text-center">
             A confirmation email may have been sent to your inbox.

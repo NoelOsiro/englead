@@ -1,7 +1,6 @@
 "use client"
 
 import { signIn } from "@/app/lib/actions/auth"
-import { GoogleSignInButton } from "@/components/google-sign-in-button"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -50,7 +49,6 @@ function SignInForm() {
             Sign in
           </Button>
         </form>
-        <GoogleSignInButton />
       </CardContent>
       <CardFooter className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground text-center">

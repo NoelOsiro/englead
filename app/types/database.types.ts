@@ -61,6 +61,7 @@ export type Database = {
       cards: {
         Row: {
           body_md: string
+          cpd_hours: number
           course_id: string
           created_at: string
           estimated_minutes: number
@@ -75,6 +76,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           body_md: string
+          cpd_hours?: number
           course_id: string
           created_at?: string
           estimated_minutes?: number
@@ -88,6 +90,7 @@ export type Database = {
         }
         Update: {
           body_md?: string
+          cpd_hours?: number
           course_id?: string
           created_at?: string
           estimated_minutes?: number

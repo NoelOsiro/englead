@@ -29,9 +29,12 @@ export const metadata = {
   },
 };
 
+import { Navbar } from "@/components/layout/navbar";
+// ... rest of imports
 export default function Home() {
   return (
     <>
+      <Navbar />
       <HeroSection />
       <SponsorsSection />
       <BenefitsSection />
