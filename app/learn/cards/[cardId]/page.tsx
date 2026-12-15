@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import CardQuizClient from "@/components/card-quiz-client"
+import { Database } from "@/app/types/database.types"
+
+type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"]
 
 export default async function CardPage({
   params,
@@ -32,10 +35,41 @@ export default async function CardPage({
     .eq("course_id", card.course_id)
     .order("sort_order", { ascending: true })
 
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("user_id", user.id)
+    .single<ProfileRow>()
+
+  const { data: progress } = await supabase
+    .from("card_progress")
+    .select("card_id")
+    .eq("user_id", user.id)
+    .eq("card_id", params.cardId)
+    .maybeSingle()
+
   return (
     <CardQuizClient
-      card={card as { id: string; course_id: string; title: string; body_md: string; estimated_minutes: number; cpd_hours: number }}
-      questions={(questions ?? []) as { id: string; prompt: string; options: unknown; sort_order: number }[]}
+      card={
+        card as {
+          id: string
+          course_id: string
+          title: string
+          body_md: string
+          estimated_minutes: number
+          cpd_hours: number
+        }
+      }
+      questions={
+        (questions ?? []) as {
+          id: string
+          prompt: string
+          options: unknown
+          sort_order: number
+        }[]
+      }
+      isCardComplete={!!progress}
+      userRole={profile?.role}
     />
   )
 }

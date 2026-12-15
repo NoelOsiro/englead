@@ -39,32 +39,39 @@ export default async function DashboardPage() {
     .eq("user_id", user.id)
     .single<Profile & { orgs: Org | null }>()
 
-  const { data: summary } = await supabase
-    .from("cpd_member_summary")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("year", currentYear)
-    .maybeSingle<CpdMemberSummary>()
+  const [{ data: summary }, { data: targets }, { data: recentLedger }, { data: courseProgress }] =
+    await Promise.all([
+      supabase
+        .from("cpd_member_summary")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("year", currentYear)
+        .maybeSingle<CpdMemberSummary>(),
+      supabase
+        .from("cpd_targets")
+        .select("annual_points, grade")
+        .eq("org_id", profile?.org_id ?? "")
+        .order("annual_points", { ascending: false })
+        .limit(1)
+        .maybeSingle<CpdTarget>(),
+      supabase
+        .from("cpd_ledger")
+        .select("id, title, activity_type, category, hours, points, source, status, occurred_on")
+        .eq("user_id", user.id)
+        .order("occurred_on", { ascending: false })
+        .limit(5),
+      supabase
+        .from("my_course_progress")
+        .select("*"),
+    ])
 
-  const { data: targets } = await supabase
-    .from("cpd_targets")
-    .select("annual_points, grade")
-    .eq("org_id", profile?.org_id ?? "")
-    .order("annual_points", { ascending: false })
-    .limit(1)
-    .maybeSingle<CpdTarget>()
-
-  const { data: recentLedger } = await supabase
-    .from("cpd_ledger")
-    .select("id, title, activity_type, category, hours, points, source, status, occurred_on")
-    .eq("user_id", user.id)
-    .order("occurred_on", { ascending: false })
-    .limit(5)
-
-  const verifiedPoints = Number(summary?.verified_points ?? 0)
-  const pendingPoints = Number(summary?.pending_points ?? 0)
-  const verifiedHours = Number(summary?.verified_hours ?? 0)
-  const annualTarget = Number(summary?.annual_target ?? targets?.annual_points ?? 20)
+  // Fallback: if no summary row for the year, default points to 0 and use cpd_targets
+  const summaryForYear = summary
+  const annualTarget = summaryForYear?.annual_target ??
+    (profile?.org_id ? targets?.annual_points ?? 20 : 20)
+  const verifiedPoints = Number(summaryForYear?.verified_points ?? 0)
+  const pendingPoints = Number(summaryForYear?.pending_points ?? 0)
+  const verifiedHours = Number(summaryForYear?.verified_hours ?? 0)
   const progressPct = annualTarget > 0 ? Math.min((verifiedPoints / annualTarget) * 100, 100) : 0
 
   return (
@@ -139,6 +146,23 @@ export default async function DashboardPage() {
             </Button>
           </CardContent>
         </Card>
+
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Courses Completed</CardDescription>
+            <CardTitle className="text-lg font-semibold">
+              {courseProgress?.filter((p) => p.passed).length ?? 0}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex items-center justify-between pt-2">
+            <span className="text-xs text-muted-foreground">
+              {courseProgress?.length ?? 0} enrolled
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {courseProgress?.filter((p) => p.passed).length ?? 0} passed
+            </span>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Recent Ledger Preview */}
@@ -197,7 +221,7 @@ export default async function DashboardPage() {
                 <div className="space-y-1">
                   <p className="text-sm font-medium text-foreground">No CPD entries recorded yet</p>
                   <p className="text-xs text-muted-foreground">
-                    Log a manual CPD activity in the ledger to start tracking points toward your annual target[cite: 6].
+                    Log a manual CPD activity in the ledger to start tracking points toward your annual target.
                   </p>
                 </div>
                 <Button size="sm" asChild>

@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server"
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import { cn } from "@/lib/utils"
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Clock, Play } from "lucide-react"
 
@@ -36,6 +37,15 @@ export default async function StreamPage({
     .eq("status", "approved")
     .order("sort_order", { ascending: true })
 
+  const { data: progress } = await supabase
+    .from("my_course_progress")
+    .select("*")
+    .eq("stream_id", stream.id)
+
+  const progressMap = new Map(
+    (progress ?? []).map((p) => [p.course_id, p])
+  )
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
@@ -54,37 +64,61 @@ export default async function StreamPage({
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {(courses ?? []).map((course) => (
-            <Link
-              key={course.id}
-              href={`/learn/cards/${course.id}`}
-              className="group block"
-            >
-              <Card className="hover:border-primary/50 transition-colors">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg">{course.title}</CardTitle>
-                    <Play className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                  </div>
-                  <CardDescription>{course.summary}</CardDescription>
-                </CardHeader>
-                <CardFooter>
-                  <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-4 w-4" />
-                      <span>{course.cpd_hours} hrs</span>
+          {(courses ?? []).map((course) => {
+            const courseProgress = progressMap.get(course.id)
+            const passed = courseProgress?.passed ?? false
+            const cardsDone = courseProgress?.cards_done ?? 0
+            const cardsTotal = courseProgress?.cards_total ?? 0
+
+            return (
+              <Link
+                key={course.id}
+                href={`/learn/cards/${course.id}`}
+                className="group block"
+              >
+                <Card className={cn("hover:border-primary/50 transition-colors", passed ? "border-green-500/50" : "")}>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-lg">{course.title}</CardTitle>
+                      {passed ? (
+                        <span className="text-green-600">✓ Passed</span>
+                      ) : (
+                        <Play className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                      )}
                     </div>
-                    <div className="flex items-center gap-1">
-                      <span>Pass: {course.pass_mark}%</span>
+                    <CardDescription>{course.summary}</CardDescription>
+                  </CardHeader>
+                  <CardFooter>
+                    <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-4 w-4" />
+                        <span>{course.cpd_hours} hrs</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>Pass: {course.pass_mark}%</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <span>{cardsDone}/{cardsTotal} cards</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <span>Course {course.sort_order}</span>
-                    </div>
-                  </div>
-                </CardFooter>
-              </Card>
-            </Link>
-          ))}
+                    {cardsTotal > 0 && (
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div
+                          className="h-full bg-green-500 transition-all"
+                          style={{
+                            width: `${Math.min(
+                              (cardsDone / cardsTotal) * 100,
+                              100
+                            )}%`,
+                          }}
+                        />
+                      </div>
+                    )}
+                  </CardFooter>
+                </Card>
+              </Link>
+            )
+          })}
         </div>
       )}
     </div>
