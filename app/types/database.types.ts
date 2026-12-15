@@ -423,26 +423,38 @@ export type Database = {
       }
       orgs: {
         Row: {
+          accent_color: string
           created_at: string
           id: string
           is_default: boolean
+          logo_url: string | null
           name: string
+          primary_color: string
           slug: string
+          tagline: string | null
         }
         ComputedFields: never
         Insert: {
+          accent_color?: string
           created_at?: string
           id?: string
           is_default?: boolean
+          logo_url?: string | null
           name: string
+          primary_color?: string
           slug: string
+          tagline?: string | null
         }
         Update: {
+          accent_color?: string
           created_at?: string
           id?: string
           is_default?: boolean
+          logo_url?: string | null
           name?: string
+          primary_color?: string
           slug?: string
+          tagline?: string | null
         }
         Relationships: []
       }
@@ -722,6 +734,34 @@ export type Database = {
           },
         ]
       }
+      cpd_verification_queue: {
+        Row: {
+          activity_type: string | null
+          category: string | null
+          created_at: string | null
+          evidence_id: string | null
+          full_name: string | null
+          hours: number | null
+          id: string | null
+          notes: string | null
+          occurred_on: string | null
+          points: number | null
+          reg_no: string | null
+          source: Database["public"]["Enums"]["cpd_source"] | null
+          title: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "cpd_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       my_course_progress: {
         Row: {
           best_score: number | null
@@ -767,14 +807,103 @@ export type Database = {
           },
         ]
       }
+      review_queue: {
+        Row: {
+          last_decision: string | null
+          last_notes: string | null
+          parent_title: string | null
+          submitted_at: string | null
+          target_id: string | null
+          target_type: string | null
+          title: string | null
+          version: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
+      admin_compliance_overview: {
+        Args: { p_year?: number }
+        Returns: {
+          annual_target: number
+          compliant: boolean
+          discipline: string
+          full_name: string
+          grade: string
+          pct_complete: number
+          pending_points: number
+          reg_no: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+          verified_hours: number
+          verified_points: number
+        }[]
+      }
+      admin_course_completion: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          attempts: number
+          avg_score: number
+          cards_total: number
+          course_id: string
+          course_title: string
+          learners_passed: number
+          learners_started: number
+          status: Database["public"]["Enums"]["content_status"]
+          stream_title: string
+        }[]
+      }
+      admin_export_ledger: {
+        Args: {
+          p_status?: Database["public"]["Enums"]["cpd_status"]
+          p_year?: number
+        }
+        Returns: {
+          activity_type: string
+          category: string
+          discipline: string
+          full_name: string
+          grade: string
+          hours: number
+          occurred_on: string
+          points: number
+          reg_no: string
+          source: Database["public"]["Enums"]["cpd_source"]
+          status: Database["public"]["Enums"]["cpd_status"]
+          title: string
+          verified_at: string
+          verified_by_name: string
+        }[]
+      }
+      admin_org_kpis: { Args: { p_year?: number }; Returns: Json }
+      admin_question_performance: {
+        Args: { p_course_id: string }
+        Returns: {
+          attempts: number
+          pct_correct: number
+          prompt: string
+          question_id: string
+        }[]
+      }
       admin_set_member_role: {
         Args: {
           new_role: Database["public"]["Enums"]["user_role"]
           target_user: string
         }
         Returns: undefined
+      }
+      admin_skill_gap_heatmap: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          discipline: string
+          members: number
+          members_passed: number
+          members_started: number
+          pass_rate: number
+          stream_id: string
+          stream_title: string
+        }[]
       }
       mark_card_complete: { Args: { p_card_id: string }; Returns: undefined }
       review_content: {

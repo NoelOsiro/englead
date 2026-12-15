@@ -31,6 +31,7 @@ const dashboardLinks: NavItem[] = [
   { href: "/dashboard/profile", label: "Profile", icon: User },
   { href: "/dashboard/ledger", label: "CPD Ledger", icon: FileText },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
+  { href: "/dashboard/learn", label: "Learn", icon: FileText },
 ]
 
 function getPageTitle(pathname: string): { title: string; subtitle: string } {
@@ -45,6 +46,9 @@ function getPageTitle(pathname: string): { title: string; subtitle: string } {
   }
   if (pathname.startsWith("/dashboard/settings")) {
     return { title: "Account Settings", subtitle: "Session preferences and account controls" }
+  }
+  if (pathname.startsWith("/dashboard/learn")) {
+    return { title: "Learn", subtitle: "Access educational resources and training materials" }
   }
   return { title: "EngLead Kenya", subtitle: "Institution of Engineers of Kenya — CPD Portal" }
 }

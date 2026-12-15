@@ -7,7 +7,8 @@ import { Clock, Play } from "lucide-react"
 
 export default async function StreamPage({
   params,
-}: Readonly<{ params: { streamSlug: string } }>) {
+}: Readonly<{ params: Promise<{ streamSlug: string }> }>) {
+  const { streamSlug } = await params
   const supabase = await createClient()
 
   const {
@@ -22,12 +23,12 @@ export default async function StreamPage({
   const { data: stream } = await supabase
     .from("streams")
     .select("id, slug, title, description")
-    .eq("slug", params.streamSlug)
+    .eq("slug", streamSlug)
     .eq("status", "approved")
     .single()
 
   if (!stream) {
-    redirect("/learn")
+    redirect("/dashboard/learn")
   }
 
   const { data: courses } = await supabase
@@ -48,8 +49,11 @@ export default async function StreamPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <Link href="/learn" className="text-sm text-muted-foreground hover:text-primary transition-colors">
+      <div className="flex flex-col gap-2">
+        <Link
+          href="/dashboard/learn"
+          className="text-sm text-muted-foreground hover:text-primary transition-colors w-fit"
+        >
           ← Back to streams
         </Link>
         <div>
@@ -73,36 +77,47 @@ export default async function StreamPage({
             return (
               <Link
                 key={course.id}
-                href={`/learn/cards/${course.id}`}
+                href={`/dashboard/learn/cards/${course.id}`}
                 className="group block"
               >
-                <Card className={cn("hover:border-primary/50 transition-colors", passed ? "border-green-500/50" : "")}>
+                <Card
+                  className={cn(
+                    "h-full flex flex-col justify-between hover:border-primary/50 transition-colors",
+                    passed ? "border-green-500/50" : ""
+                  )}
+                >
                   <CardHeader>
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-start justify-between gap-2">
                       <CardTitle className="text-lg">{course.title}</CardTitle>
                       {passed ? (
-                        <span className="text-green-600">✓ Passed</span>
+                        <span className="shrink-0 text-xs font-medium text-green-600">
+                          ✓ Passed
+                        </span>
                       ) : (
-                        <Play className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+                        <Play className="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
                       )}
                     </div>
                     <CardDescription>{course.summary}</CardDescription>
                   </CardHeader>
-                  <CardFooter>
+
+                  <CardFooter className="flex-col items-stretch gap-2">
                     <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
-                        <Clock className="h-4 w-4" />
+                        <Clock className="h-4 w-4 shrink-0" />
                         <span>{course.cpd_hours} hrs</span>
                       </div>
                       <div className="flex items-center gap-1">
                         <span>Pass: {course.pass_mark}%</span>
                       </div>
-                      <div className="flex items-center gap-1">
-                        <span>{cardsDone}/{cardsTotal} cards</span>
+                      <div className="flex items-center justify-end gap-1">
+                        <span>
+                          {cardsDone}/{cardsTotal} cards
+                        </span>
                       </div>
                     </div>
+
                     {cardsTotal > 0 && (
-                      <div className="mt-2 h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                      <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                         <div
                           className="h-full bg-green-500 transition-all"
                           style={{
