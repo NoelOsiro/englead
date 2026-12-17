@@ -5,42 +5,35 @@ import { revalidatePath } from "next/cache"
 
 import { createClient } from "@/lib/supabase/server"
 
+function field(formData: FormData, key: string, max: number) {
+  const value = String(formData.get(key) ?? "").trim().slice(0, max)
+  return value || null
+}
+
 export async function updateProfile(formData: FormData) {
   const supabase = await createClient()
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) {
-    redirect("/sign-in")
-  }
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  if (!user) redirect("/sign-in")
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("user_id", user.id)
-    .single()
+  const full_name = field(formData, "full_name", 120)
+  if (!full_name) redirect("/dashboard/profile?error=" + encodeURIComponent("Full name is required"))
 
-  if (!profile) {
-    redirect("/dashboard?error=Profile not found")
-  }
-
-  const updates = {
-    org_id: profile.org_id,
-    user_id: user.id,
-    full_name: formData.get("full_name") as string || null,
-    reg_no: formData.get("reg_no") as string || null,
-    discipline: formData.get("discipline") as string || null,
-    grade: formData.get("grade") as string || null,
-    updated_at: new Date().toISOString(),
-  }
-
+  // Members may only change these four columns (enforced by the database).
   const { error } = await supabase
     .from("profiles")
-    .upsert(updates)
+    .update({
+      full_name,
+      reg_no: field(formData, "reg_no", 60),
+      discipline: field(formData, "discipline", 80),
+      grade: field(formData, "grade", 80),
+    })
+    .eq("user_id", user.id)
 
-  if (error) {
-    redirect(`/dashboard?error=${encodeURIComponent(error.message)}`)
-  }
+  if (error) redirect(`/dashboard/profile?error=${encodeURIComponent(error.message)}`)
 
-  revalidatePath("/dashboard")
-  redirect("/dashboard")
+  revalidatePath("/dashboard", "layout")
+  redirect("/dashboard/profile?saved=1")
 }

@@ -1,172 +1,120 @@
-import { createClient } from "@/lib/supabase/server"
+import Link from "next/link"
 import { redirect } from "next/navigation"
-import { Database } from "@/app/types/database.types"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
-import { Award, Trophy, ShieldCheck } from "lucide-react"
+import { Award, Check, Lock, ShieldCheck, Trophy } from "lucide-react"
+import { createClient } from "@/lib/supabase/server"
+import { ProgressRing } from "@/components/progress-ring"
+import { Card, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-type CpdMemberSummary = Database["public"]["Views"]["cpd_member_summary"]["Row"]
-type CpdTarget = Database["public"]["Tables"]["cpd_targets"]["Row"]
-
-const awards = [
-  {
-    title: "Bronze",
-    icon: Trophy,
-    threshold: 10,
-    description: "Earned 10+ CPD points",
-    color: "text-amber-600 border-amber-200 bg-amber-50 dark:bg-amber-900/20",
-  },
-  {
-    title: "Silver",
-    icon: Trophy,
-    threshold: 25,
-    description: "Earned 25+ CPD points",
-    color: "text-slate-600 border-slate-200 bg-slate-50 dark:bg-slate-900/20",
-  },
-  {
-    title: "Gold",
-    icon: Award,
-    threshold: 50,
-    description: "Earned 50+ CPD points",
-    color: "text-yellow-600 border-yellow-200 bg-yellow-50 dark:bg-yellow-900/20",
-  },
-  {
-    title: "Platinum",
-    icon: ShieldCheck,
-    threshold: 100,
-    description: "Earned 100+ CPD points",
-    color: "text-emerald-600 border-emerald-200 bg-emerald-50 dark:bg-emerald-900/20",
-  },
-]
+const TIERS = [
+  { title: "Bronze", icon: Trophy, threshold: 10, blurb: "Your first milestone", gradient: "from-amber-700 to-amber-500", text: "text-amber-600" },
+  { title: "Silver", icon: Trophy, threshold: 25, blurb: "Building momentum", gradient: "from-slate-500 to-slate-300", text: "text-slate-500" },
+  { title: "Gold", icon: Award, threshold: 50, blurb: "A committed practitioner", gradient: "from-yellow-600 to-yellow-400", text: "text-yellow-600" },
+  { title: "Platinum", icon: ShieldCheck, threshold: 100, blurb: "A leader in the profession", gradient: "from-teal-700 to-cyan-400", text: "text-teal-600" },
+] as const
 
 export default async function AwardsPage() {
   const supabase = await createClient()
 
-  const { data: { user }, error } = await supabase.auth.getUser()
-  if (error || !user) {
-    redirect("/sign-in")
-  }
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser()
+  if (error || !user) redirect("/sign-in")
 
   const currentYear = new Date().getFullYear()
-
   const { data: summary } = await supabase
     .from("cpd_member_summary")
-    .select("*")
+    .select("verified_points, pending_points, annual_target")
     .eq("user_id", user.id)
     .eq("year", currentYear)
-    .maybeSingle<CpdMemberSummary>()
+    .maybeSingle()
 
-  const { data: targets } = await supabase
-    .from("cpd_targets")
-    .select("annual_points, grade")
-    .eq("org_id", summary?.org_id ?? "")
-    .maybeSingle<CpdTarget>()
+  const points = Number(summary?.verified_points ?? 0)
+  const pending = Number(summary?.pending_points ?? 0)
+  const annualTarget = summary?.annual_target != null ? Number(summary.annual_target) : null
 
-  const verifiedPoints = summary?.verified_points ?? 0
-  const pendingPoints = summary?.pending_points ?? 0
-  const annualTarget = targets?.annual_points ?? 0
-  const progress = annualTarget > 0 ? Math.min((verifiedPoints / annualTarget) * 100, 100) : 0
-
-  const unlockedAwards = awards.filter((a) => verifiedPoints >= a.threshold)
-  const nextAward = awards.find((a) => verifiedPoints < a.threshold)
+  const unlocked = TIERS.filter((t) => points >= t.threshold)
+  const current = unlocked.at(-1) ?? null
+  const next = TIERS.find((t) => points < t.threshold) ?? null
+  const floor = current?.threshold ?? 0
+  const tierPct = next ? ((points - floor) / (next.threshold - floor)) * 100 : 100
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Awards</h1>
-          <p className="text-muted-foreground">
-            Your CPD achievements and recognition
-          </p>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Verified Points</CardTitle>
-            <CardDescription>Approved CPD points this year</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold">{verifiedPoints} pts</div>
-          </CardContent>
-          <CardFooter>
-            <div className="w-full bg-secondary/20 rounded-full h-2">
-              <div className={`h-2 rounded-full bg-primary transition-all ${progress > 0 ? `w-[${progress}%]` : "w-0"}`} />
-            </div>
-            <p className="text-xs text-muted-foreground mt-2">
-              {progress.toFixed(0)}% of {annualTarget} annual target
+    <div className="space-y-8">
+      <section className="overflow-hidden rounded-2xl border border-border bg-linear-to-br from-primary/10 via-card to-card">
+        <div className="flex flex-col items-center gap-6 p-6 text-center sm:flex-row sm:p-8 sm:text-left">
+          <ProgressRing value={tierPct} size={132} stroke={11} tone={next ? "primary" : "success"} label={next ? `${Math.round(tierPct)} percent to ${next.title}` : "All awards unlocked"}>
+            {current ? <current.icon className={cn("h-8 w-8", current.text)} /> : <Lock className="h-7 w-7 text-muted-foreground" />}
+            <span className="mt-1 text-xs font-medium">{current?.title ?? "Member"}</span>
+          </ProgressRing>
+          <div className="min-w-0 flex-1 space-y-2">
+            <p className="text-sm text-muted-foreground">Your {currentYear} rank</p>
+            <h1 className="text-3xl font-semibold tracking-tight">{current ? `${current.title} member` : "Start earning awards"}</h1>
+            <p className="text-sm text-muted-foreground">
+              {next
+                ? `${(next.threshold - points).toFixed(1)} more verified points to reach ${next.title}.`
+                : "You have unlocked every award. Outstanding commitment."}
             </p>
-          </CardFooter>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Pending Points</CardTitle>
-            <CardDescription>Awaiting verification</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold text-secondary">{pendingPoints} pts</div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Current Rank</CardTitle>
-            <CardDescription>Based on verified points</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-4xl font-bold">
-              {unlockedAwards.length > 0 ? unlockedAwards[unlockedAwards.length - 1].title : "Member"}
+            <div className="flex flex-wrap justify-center gap-2 pt-1 sm:justify-start">
+              <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-xs"><strong className="tabular-nums">{points.toFixed(1)}</strong> verified points</span>
+              {pending > 0 && <span className="rounded-full bg-warning/15 px-3 py-1 text-xs text-warning"><strong className="tabular-nums">{pending.toFixed(1)}</strong> pending</span>}
+              {annualTarget && <span className="rounded-full border border-border bg-background/60 px-3 py-1 text-xs">Annual target {annualTarget}</span>}
             </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Achievements</CardTitle>
-          <CardDescription>Unlocked CPD awards</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-4">
-            {awards.map((award) => {
-              const unlocked = unlockedAwards.includes(award)
-              const Icon = award.icon
-              return (
-                <Card key={award.title} className={cn(
-                  "p-4 text-center transition-colors",
-                  unlocked ? "bg-primary text-primary-foreground border border-primary" : "bg-muted/50 border border-secondary"
-                )}>
-                  <div className="mx-auto mb-2">
-                    <Icon className={cn("h-8 w-8", unlocked ? "text-primary-foreground" : "text-muted-foreground")} />
-                  </div>
-                  <h3 className="font-semibold">{award.title}</h3>
-                  <p className="text-xs">{award.description}</p>
-                  <p className="text-xs mt-1">
-                    {verifiedPoints >= award.threshold ? "Unlocked" : `${award.threshold} pts required`}
-                  </p>
-                </Card>
-              )
-            })}
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      {nextAward && (
+      <section aria-labelledby="ladder" className="space-y-4">
+        <h2 id="ladder" className="text-lg font-semibold">Your journey</h2>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {TIERS.map((tier, i) => {
+            const isUnlocked = points >= tier.threshold
+            const prev = i === 0 ? 0 : TIERS[i - 1].threshold
+            const pct = isUnlocked ? 100 : Math.max(0, Math.min(100, ((points - prev) / (tier.threshold - prev)) * 100))
+            const Icon = tier.icon
+            return (
+              <li key={tier.title}>
+                <Card className={cn("h-full overflow-hidden transition-all", isUnlocked ? "border-transparent shadow-md" : "border-dashed")}>
+                  <div className={cn("flex h-24 items-center justify-center", isUnlocked ? `bg-linear-to-br ${tier.gradient} text-white` : "bg-muted text-muted-foreground")}>
+                    {isUnlocked ? <Icon className="h-10 w-10 drop-shadow" /> : <Lock className="h-8 w-8" />}
+                  </div>
+                  <CardContent className="space-y-3 p-5">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold">{tier.title}</h3>
+                      {isUnlocked && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-success/15 px-2 py-0.5 text-xs font-medium text-success">
+                          <Check className="h-3 w-3" /> Unlocked
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">{tier.blurb}</p>
+                    <div className="space-y-1.5">
+                      <div className="h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+                        <div className={cn("h-full rounded-full transition-all duration-700", isUnlocked ? "bg-success" : "bg-primary")} style={{ width: `${pct}%` }} />
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        {isUnlocked ? `${tier.threshold}+ points earned` : `${Math.max(tier.threshold - points, 0).toFixed(1)} pts to go · ${tier.threshold} required`}
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      {next && (
         <Card>
-          <CardHeader>
-            <CardTitle>Next Award</CardTitle>
-            <CardDescription>Keep earning points</CardDescription>
-          </CardHeader>
-          <CardContent className="flex items-center gap-4">
-            <Trophy className="h-8 w-8 text-primary" />
+          <CardContent className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
             <div>
-              <p className="font-medium">{nextAward.title} Award</p>
-              <p className="text-sm text-muted-foreground">
-                {nextAward.threshold - verifiedPoints} more points needed
-              </p>
+              <p className="font-medium">Earn points faster</p>
+              <p className="text-sm text-muted-foreground">Finish a course to add verified CPD points straight to your ledger.</p>
             </div>
+            <Link href="/dashboard/learn" className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-xs transition-colors hover:bg-primary/90">
+              Browse courses
+            </Link>
           </CardContent>
         </Card>
       )}
