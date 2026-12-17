@@ -57,7 +57,7 @@ export default async function LearnPage() {
             </div>
             <CardTitle className="text-base">No approved streams yet</CardTitle>
             <CardDescription className="max-w-md">
-              Content appears here once streams, courses, and cards are approved through review[cite: 12, 13].
+              Content appears here once streams, courses, and cards are approved through review.
             </CardDescription>
           </CardHeader>
         </Card>

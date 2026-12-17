@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -14,10 +14,17 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  GraduationCap,
+  Award,
+  Users,
+  Palette,
+  ClipboardCheck,
+  ListChecks,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { AuthLinks } from "@/components/auth-links"
 import { cn } from "@/lib/utils"
+import { createClient } from "@/lib/supabase/client"
 
 type NavItem = {
   href: string
@@ -28,10 +35,20 @@ type NavItem = {
 
 const dashboardLinks: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
+  { href: "/dashboard/learn", label: "Learn", icon: GraduationCap },
+  { href: "/dashboard/awards", label: "Awards", icon: Award },
   { href: "/dashboard/profile", label: "Profile", icon: User },
   { href: "/dashboard/ledger", label: "CPD Ledger", icon: FileText },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
-  { href: "/dashboard/learn", label: "Learn", icon: FileText },
+]
+
+const adminLinks: (NavItem & { adminOnly?: boolean })[] = [
+  { href: "/dashboard/admin", label: "Admin overview", icon: ShieldCheck, exact: true },
+  { href: "/dashboard/admin/content-approval", label: "Content approval", icon: ClipboardCheck },
+  { href: "/dashboard/admin/ledger-verification", label: "Ledger verification", icon: ListChecks },
+  { href: "/dashboard/admin/compliance", label: "Compliance", icon: FileText, adminOnly: true },
+  { href: "/dashboard/admin/member-roles", label: "Member roles", icon: Users, adminOnly: true },
+  { href: "/dashboard/admin/org-branding", label: "Org branding", icon: Palette, adminOnly: true },
 ]
 
 function getPageTitle(pathname: string): { title: string; subtitle: string } {
@@ -47,6 +64,12 @@ function getPageTitle(pathname: string): { title: string; subtitle: string } {
   if (pathname.startsWith("/dashboard/settings")) {
     return { title: "Account Settings", subtitle: "Session preferences and account controls" }
   }
+  if (pathname.startsWith("/dashboard/awards")) {
+    return { title: "Awards", subtitle: "Milestones and recognition for your CPD journey" }
+  }
+  if (pathname.startsWith("/dashboard/admin")) {
+    return { title: "Administration", subtitle: "Review content, verify CPD and manage the organisation" }
+  }
   if (pathname.startsWith("/dashboard/learn")) {
     return { title: "Learn", subtitle: "Access educational resources and training materials" }
   }
@@ -61,42 +84,61 @@ export default function DashboardLayout({
   const pathname = usePathname()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
+  const [role, setRole] = useState<string | null>(null)
+
+  useEffect(() => {
+    const supabase = createClient()
+    supabase.auth.getUser().then(async ({ data: { user } }) => {
+      if (!user) return
+      const { data } = await supabase.from("profiles").select("role").eq("user_id", user.id).maybeSingle()
+      setRole(data?.role ?? null)
+    })
+  }, [])
+
+  const staffLinks = role === "admin" ? adminLinks : role === "reviewer" ? adminLinks.filter((l) => !l.adminOnly) : []
 
   const pageMeta = getPageTitle(pathname)
 
-  const renderNavItems = (isCollapsed: boolean, onSelect?: () => void) => (
-    <nav aria-label="Dashboard navigation" className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-      {dashboardLinks.map((link) => {
-        const Icon = link.icon
-        const active = link.exact
-          ? pathname === link.href
-          : pathname === link.href || pathname.startsWith(`${link.href}/`)
+  const renderLink = (link: NavItem, isCollapsed: boolean, onSelect?: () => void) => {
+    const Icon = link.icon
+    const active = link.exact
+      ? pathname === link.href
+      : pathname === link.href || pathname.startsWith(`${link.href}/`)
 
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={onSelect}
-            title={isCollapsed ? link.label : undefined}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "group flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              isCollapsed ? "justify-center" : "gap-3",
-              active
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
-            )}
-          >
-            <Icon
-              className={cn(
-                "h-4 w-4 shrink-0 transition-transform",
-                !active && "group-hover:scale-105"
-              )}
-            />
-            {!isCollapsed && <span className="truncate">{link.label}</span>}
-          </Link>
-        )
-      })}
+    return (
+      <Link
+        key={link.href}
+        href={link.href}
+        onClick={onSelect}
+        title={isCollapsed ? link.label : undefined}
+        aria-current={active ? "page" : undefined}
+        className={cn(
+          "group flex items-center rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+          isCollapsed ? "justify-center" : "gap-3",
+          active
+            ? "bg-primary text-primary-foreground shadow-xs"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        )}
+      >
+        <Icon className={cn("h-4 w-4 shrink-0 transition-transform", !active && "group-hover:scale-105")} />
+        {!isCollapsed && <span className="truncate">{link.label}</span>}
+      </Link>
+    )
+  }
+
+  const renderNavItems = (isCollapsed: boolean, onSelect?: () => void) => (
+    <nav aria-label="Dashboard navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
+      {dashboardLinks.map((link) => renderLink(link, isCollapsed, onSelect))}
+      {staffLinks.length > 0 && (
+        <div className="space-y-1 pt-4">
+          {isCollapsed ? (
+            <div className="mx-3 mb-2 border-t border-border" />
+          ) : (
+            <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Admin</p>
+          )}
+          {staffLinks.map((link) => renderLink(link, isCollapsed, onSelect))}
+        </div>
+      )}
     </nav>
   )
 
@@ -169,7 +211,7 @@ export default function DashboardLayout({
         <div className="border-t border-border p-3 space-y-2">
           {!collapsed && (
             <div className="rounded-md bg-muted/60 px-3 py-2 text-[11px] text-muted-foreground">
-              Phase 0 Pilot • IEK Tenant
+              IEK pilot
             </div>
           )}
           <Link

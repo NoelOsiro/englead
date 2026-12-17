@@ -2,48 +2,54 @@
 @import "@devnomic/marquee/dist/index.css" layer(components);
 
 @theme {
-  --color-primary: hsl(24.6 95% 53.1%);
-  --color-primary-foreground: hsl(60 9.1% 97.8%);
-  --color-background: hsl(0 0% 100%);
-  --color-foreground: hsl(20 14.3% 4.1%);
+  --color-primary: hsl(222 72% 32%);
+  --color-primary-foreground: hsl(210 40% 98%);
+  --color-background: hsl(220 25% 98%);
+  --color-foreground: hsl(222 47% 11%);
   --color-card: hsl(0 0% 100%);
-  --color-card-foreground: hsl(20 14.3% 4.1%);
+  --color-card-foreground: hsl(222 47% 11%);
   --color-popover: hsl(0 0% 100%);
-  --color-popover-foreground: hsl(20 14.3% 4.1%);
-  --color-secondary: hsl(60 4.8% 95.9%);
-  --color-secondary-foreground: hsl(24 9.8% 10%);
-  --color-muted: hsl(60 4.8% 95.9%);
-  --color-muted-foreground: hsl(25 5.3% 44.7%);
-  --color-accent: hsl(60 4.8% 95.9%);
-  --color-accent-foreground: hsl(24 9.8% 10%);
-  --color-destructive: hsl(0 84.2% 60.2%);
-  --color-destructive-foreground: hsl(60 9.1% 97.8%);
-  --color-border: hsl(20 5.9% 90%);
-  --color-input: hsl(20 5.9% 90%);
-  --color-ring: hsl(24.6 95% 53.1%);
-  --radius: 0.5rem;
+  --color-popover-foreground: hsl(222 47% 11%);
+  --color-secondary: hsl(220 20% 94%);
+  --color-secondary-foreground: hsl(222 47% 14%);
+  --color-muted: hsl(220 18% 95%);
+  --color-muted-foreground: hsl(220 9% 40%);
+  --color-accent: hsl(172 50% 93%);
+  --color-accent-foreground: hsl(172 70% 18%);
+  --color-destructive: hsl(0 72% 51%);
+  --color-destructive-foreground: hsl(210 40% 98%);
+  --color-success: hsl(160 84% 28%);
+  --color-success-foreground: hsl(210 40% 98%);
+  --color-warning: hsl(32 95% 44%);
+  --color-border: hsl(220 14% 90%);
+  --color-input: hsl(220 14% 88%);
+  --color-ring: hsl(222 72% 45%);
+  --radius: 0.625rem;
 }
 
 .dark {
-  --color-primary: hsl(20.5 90.2% 48.2%);
-  --color-primary-foreground: hsl(60 9.1% 97.8%);
-  --color-background: hsl(20 14.3% 4.1%);
-  --color-foreground: hsl(60 9.1% 97.8%);
-  --color-card: hsl(24 9.8% 8%);
-  --color-card-foreground: hsl(0 0% 95%);
-  --color-popover: hsl(20 14.3% 4.1%);
-  --color-popover-foreground: hsl(60 9.1% 97.8%);
-  --color-secondary: hsl(12 6.5% 15.1%);
-  --color-secondary-foreground: hsl(60 9.1% 97.8%);
-  --color-muted: hsl(12 6.5% 15.1%);
-  --color-muted-foreground: hsl(24 5.4% 63.9%);
-  --color-accent: hsl(12 6.5% 15.1%);
-  --color-accent-foreground: hsl(60 9.1% 97.8%);
-  --color-destructive: hsl(0 72.2% 50.6%);
-  --color-destructive-foreground: hsl(60 9.1% 97.8%);
-  --color-border: hsl(12 6.5% 15.1%);
-  --color-input: hsl(12 6.5% 15.1%);
-  --color-ring: hsl(20.5 90.2% 48.2%);
+  --color-primary: hsl(217 91% 66%);
+  --color-primary-foreground: hsl(224 50% 8%);
+  --color-background: hsl(224 40% 7%);
+  --color-foreground: hsl(210 40% 97%);
+  --color-card: hsl(224 32% 10%);
+  --color-card-foreground: hsl(210 40% 97%);
+  --color-popover: hsl(224 36% 9%);
+  --color-popover-foreground: hsl(210 40% 97%);
+  --color-secondary: hsl(224 22% 15%);
+  --color-secondary-foreground: hsl(210 40% 97%);
+  --color-muted: hsl(224 22% 14%);
+  --color-muted-foreground: hsl(218 14% 66%);
+  --color-accent: hsl(172 40% 16%);
+  --color-accent-foreground: hsl(172 60% 78%);
+  --color-destructive: hsl(0 72% 55%);
+  --color-destructive-foreground: hsl(210 40% 98%);
+  --color-success: hsl(158 64% 52%);
+  --color-success-foreground: hsl(224 50% 8%);
+  --color-warning: hsl(38 92% 55%);
+  --color-border: hsl(224 22% 18%);
+  --color-input: hsl(224 22% 20%);
+  --color-ring: hsl(217 91% 66%);
 }
 
 html {

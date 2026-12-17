@@ -1,16 +1,9 @@
-import { createClient } from "@/lib/supabase/server"
-import { redirect } from "next/navigation"
 import Link from "next/link"
+import { redirect } from "next/navigation"
+import { ArrowLeft, ArrowRight, Award, Check, Clock } from "lucide-react"
+import { createClient } from "@/lib/supabase/server"
+import { ProgressRing } from "@/components/progress-ring"
 import { cn } from "@/lib/utils"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { ArrowLeft, CheckCircle2, Clock, Play } from "lucide-react"
 
 export default async function StreamPage({
   params,
@@ -20,150 +13,88 @@ export default async function StreamPage({
 
   const {
     data: { user },
-    error: authError,
   } = await supabase.auth.getUser()
+  if (!user) redirect("/sign-in")
 
-  if (authError || !user) {
-    redirect("/sign-in")
-  }
-
-  const { data: stream, error: streamError } = await supabase
+  const { data: stream } = await supabase
     .from("streams")
     .select("id, slug, title, description")
     .eq("slug", streamSlug)
     .eq("status", "approved")
-    .single()
+    .maybeSingle()
+  if (!stream) redirect("/dashboard/learn")
 
-  if (streamError || !stream) {
-    redirect("/dashboard/learn")
-  }
+  const [{ data: courses }, { data: progress }] = await Promise.all([
+    supabase
+      .from("courses")
+      .select("id, title, summary, pass_mark, cpd_hours, sort_order")
+      .eq("stream_id", stream.id)
+      .eq("status", "approved")
+      .order("sort_order"),
+    supabase.from("my_course_progress").select("*").eq("stream_id", stream.id),
+  ])
 
-  const [{ data: courses, error: coursesError }, { data: progress }] =
-    await Promise.all([
-      supabase
-        .from("courses")
-        .select("id, slug, title, summary, pass_mark, cpd_hours, sort_order, status")
-        .eq("stream_id", stream.id)
-        .eq("status", "approved")
-        .order("sort_order", { ascending: true }),
-      supabase
-        .from("my_course_progress")
-        .select("*")
-        .eq("stream_id", stream.id),
-    ])
-
-  const courseList = courses ?? []
-  const progressMap = new Map((progress ?? []).map((p) => [p.course_id, p]))
+  const list = courses ?? []
+  const byCourse = new Map((progress ?? []).map((p) => [p.course_id, p]))
+  const passedCount = list.filter((c) => byCourse.get(c.id)?.passed).length
+  const totalHours = list.reduce((sum, c) => sum + Number(c.cpd_hours), 0)
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-2 border-b border-border pb-4">
-        <Link
-          href="/dashboard/learn"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary transition-colors w-fit"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to streams</span>
-        </Link>
-        <div>
-          <h2 className="text-xl font-bold tracking-tight">{stream.title}</h2>
-          <p className="text-sm text-muted-foreground">{stream.description}</p>
-        </div>
-      </div>
+    <div className="mx-auto w-full max-w-5xl space-y-8">
+      <Link href="/dashboard/learn" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowLeft className="h-4 w-4" /> All streams
+      </Link>
 
-      {coursesError && (
-        <p className="text-sm text-destructive">
-          Could not load courses: {coursesError.message}
+      <header className="space-y-3">
+        <h1 className="text-3xl font-semibold tracking-tight text-balance">{stream.title}</h1>
+        {stream.description && <p className="max-w-2xl text-muted-foreground">{stream.description}</p>}
+        <p className="text-sm text-muted-foreground">
+          {list.length} {list.length === 1 ? "course" : "courses"} · {totalHours.toFixed(1)} CPD hours · {passedCount} passed
         </p>
-      )}
+      </header>
 
-      {courseList.length === 0 ? (
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-14 text-center space-y-2">
-            <p className="text-sm font-medium text-foreground">
-              No approved courses in this stream yet
-            </p>
-            <p className="text-xs text-muted-foreground max-w-sm">
-              Courses appear here once authored and approved through the review queue[cite: 12, 13].
-            </p>
-          </CardContent>
-        </Card>
+      {list.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-border p-12 text-center text-muted-foreground">
+          No courses are published in this stream yet.
+        </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {courseList.map((course) => {
-            const courseProgress = progressMap.get(course.id)
-            const passed = courseProgress?.passed ?? false
-            const cardsDone = Number(courseProgress?.cards_done ?? 0)
-            const cardsTotal = Number(courseProgress?.cards_total ?? 0)
-            const pct =
-              cardsTotal > 0
-                ? Math.min(Math.round((cardsDone / cardsTotal) * 100), 100)
-                : 0
-
+        <div className="grid gap-4 md:grid-cols-2">
+          {list.map((course) => {
+            const p = byCourse.get(course.id)
+            const total = Number(p?.cards_total ?? 0)
+            const done = Number(p?.cards_done ?? 0)
+            const passed = !!p?.passed
+            const pct = passed ? 100 : total ? (done / total) * 100 : 0
+            const state = passed ? "Passed" : done > 0 ? "In progress" : "Not started"
             return (
               <Link
                 key={course.id}
-                href={`/dashboard/learn/cards/${course.id}`}
-                className="group block focus:outline-none"
+                href={`/dashboard/learn/courses/${course.id}`}
+                className={cn(
+                  "group flex gap-5 rounded-2xl border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring",
+                  passed ? "border-success/40" : "border-border"
+                )}
               >
-                <Card
-                  className={cn(
-                    "h-full flex flex-col justify-between transition-all duration-150 hover:border-primary/50 hover:shadow-xs group-focus-visible:ring-2 group-focus-visible:ring-ring",
-                    passed ? "border-emerald-500/50" : ""
-                  )}
-                >
-                  <CardHeader className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <CardTitle className="text-base font-semibold tracking-tight group-hover:text-primary transition-colors">
-                        {course.title}
-                      </CardTitle>
-                      {passed ? (
-                        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-emerald-600">
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Passed</span>
-                        </span>
-                      ) : (
-                        <Play className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" />
-                      )}
-                    </div>
-                    <CardDescription className="text-xs sm:text-sm line-clamp-3">
-                      {course.summary}
-                    </CardDescription>
-                  </CardHeader>
-
-                  <CardFooter className="flex-col items-stretch gap-2.5 pt-4 border-t border-border/60">
-                    <div className="grid grid-cols-3 gap-2 text-xs text-muted-foreground">
-                      <div className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5 shrink-0" />
-                        <span>{Number(course.cpd_hours)} hrs</span>
-                      </div>
-                      <div className="text-center">
-                        <span>Pass: {course.pass_mark}%</span>
-                      </div>
-                      <div className="text-right">
-                        <span>
-                          {cardsDone}/{cardsTotal} cards
-                        </span>
-                      </div>
-                    </div>
-
-                    {cardsTotal > 0 && (
-                      <div
-                        role="progressbar"
-                        aria-label={`${course.title} card completion`}
-                        aria-valuenow={pct}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        className="h-1.5 w-full rounded-full bg-muted overflow-hidden"
-                      >
-                        <div
-                          className="h-full bg-emerald-500 transition-all duration-200"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    )}
-                  </CardFooter>
-                </Card>
+                <ProgressRing value={pct} size={72} stroke={7} tone={passed ? "success" : "primary"} label={`${Math.round(pct)} percent complete`}>
+                  {passed ? <Award className="h-6 w-6 text-success" /> : <span className="text-sm font-semibold tabular-nums">{Math.round(pct)}%</span>}
+                </ProgressRing>
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
+                  <div className="space-y-1">
+                    <h2 className="font-semibold leading-snug group-hover:text-primary">{course.title}</h2>
+                    {course.summary && <p className="line-clamp-2 text-sm text-muted-foreground">{course.summary}</p>}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{course.cpd_hours} hrs</span>
+                    <span>{done}/{total} cards</span>
+                    <span className={cn("inline-flex items-center gap-1 font-medium", passed && "text-success")}>
+                      {passed && <Check className="h-3.5 w-3.5" />}{state}
+                    </span>
+                    <span className="ml-auto inline-flex items-center gap-1 font-medium text-foreground">
+                      {passed ? "Review" : done > 0 ? "Continue" : "Start"}
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </div>
               </Link>
             )
           })}
