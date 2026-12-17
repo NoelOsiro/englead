@@ -37,7 +37,7 @@ const benefitList: BenefitsProps[] = [
 
 export const BenefitsSection = () => {
   return (
-    <section id="benefits" className="container py-24 sm:py-32">
+    <section id="benefits" className="container mx-auto py-24 sm:py-32">
       <div className="grid place-items-center lg:grid-cols-2 lg:gap-24">
         <div className="text-center">
           <h2 className="mb-2 text-3xl tracking-wider text-primary">The foundation</h2>

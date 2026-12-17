@@ -64,7 +64,7 @@ const phases: PhaseProps[] = [
 
 export const PricingSection = () => {
   return (
-    <section id="roadmap" className="container py-24 sm:py-32">
+    <section id="roadmap" className="container mx-auto py-24 sm:py-32">
       <h2 className="mb-2 text-center text-lg text-primary tracking-wider">
         Scope and roadmap
       </h2>

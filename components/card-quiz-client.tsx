@@ -3,9 +3,16 @@
 import { useCallback, useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Clock, Play } from "lucide-react"
+import { CheckCircle2, Clock, Play } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 
 interface CardQuizClientProps {
@@ -33,12 +40,21 @@ interface QuizOption {
   text: string
 }
 
-interface GradedAnswer {
+interface QuestionResult {
   question_id: string
   correct: boolean
-  selected: string | null
-  correct_option_id: string | null
-  explanation: string | null
+  correct_option_id?: string
+  explanation?: string
+}
+
+interface SubmitQuizResponse {
+  score: number
+  passed: boolean
+  correct: number
+  total: number
+  pass_mark: number
+  credited: boolean
+  results?: QuestionResult[]
 }
 
 export default function CardQuizClient({
@@ -52,20 +68,25 @@ export default function CardQuizClient({
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [submitting, setSubmitting] = useState(false)
-  const [result, setResult] = useState<{
-    passed: boolean
-    score: number
-    total: number
-    graded: GradedAnswer[]
-    _rpcError?: string
-  } | null>(null)
+  const [actionBusy, setActionBusy] = useState(false)
+  const [statusMessage, setStatusMessage] = useState<string | null>(null)
+  const [rpcError, setRpcError] = useState<string | null>(null)
+  const [result, setResult] = useState<SubmitQuizResponse | null>(null)
 
-  const currentQuestion = questions[currentQuestionIndex]
-  const isLast = currentQuestionIndex === questions.length - 1
+  const hasQuestions = questions.length > 0
+  const safeIndex = hasQuestions
+    ? Math.min(currentQuestionIndex, questions.length - 1)
+    : 0
+  const currentQuestion = hasQuestions ? questions[safeIndex] : undefined
+  const isLast = hasQuestions && safeIndex === questions.length - 1
 
-  const handleOptionSelect = useCallback((optionId: string) => {
-    setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionId }))
-  }, [currentQuestion.id])
+  const handleOptionSelect = useCallback(
+    (optionId: string) => {
+      if (!currentQuestion) return
+      setAnswers((prev) => ({ ...prev, [currentQuestion.id]: optionId }))
+    },
+    [currentQuestion]
+  )
 
   const handleNext = useCallback(() => {
     setCurrentQuestionIndex((prev) =>
@@ -73,8 +94,83 @@ export default function CardQuizClient({
     )
   }, [questions.length])
 
+  const handleMarkComplete = useCallback(async () => {
+    setActionBusy(true)
+    setRpcError(null)
+    setStatusMessage(null)
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.rpc("mark_card_complete", {
+        p_card_id: card.id,
+      })
+      if (error) {
+        setRpcError(error.message)
+        return
+      }
+      setStatusMessage("Card marked complete.")
+      onCardComplete?.()
+      router.refresh()
+    } finally {
+      setActionBusy(false)
+    }
+  }, [card.id, onCardComplete, router])
+
+  const handleSubmitForReview = useCallback(async () => {
+    setActionBusy(true)
+    setRpcError(null)
+    setStatusMessage(null)
+    try {
+      const supabase = createClient()
+      const { error } = await supabase.rpc("submit_content_for_review", {
+        p_type: "card",
+        p_id: card.id,
+      })
+      if (error) {
+        setRpcError(error.message)
+        return
+      }
+      setStatusMessage("Submitted for SME review.")
+      router.refresh()
+    } finally {
+      setActionBusy(false)
+    }
+  }, [card.id, router])
+
+  const handleReviewDecision = useCallback(
+    async (decision: "approved" | "changes_requested") => {
+      setActionBusy(true)
+      setRpcError(null)
+      setStatusMessage(null)
+      try {
+        const supabase = createClient()
+        const { error } = await supabase.rpc("review_content", {
+          p_type: "card",
+          p_id: card.id,
+          p_decision: decision,
+          p_notes:
+            decision === "changes_requested"
+              ? "Please revise content before approval."
+              : "Approved for pilot.",
+        })
+        if (error) {
+          setRpcError(error.message)
+          return
+        }
+        setStatusMessage(
+          decision === "approved" ? "Card approved." : "Changes requested."
+        )
+        router.refresh()
+      } finally {
+        setActionBusy(false)
+      }
+    },
+    [card.id, router]
+  )
+
   const handleSubmitQuiz = useCallback(async () => {
     setSubmitting(true)
+    setRpcError(null)
+    setStatusMessage(null)
     const supabase = createClient()
 
     try {
@@ -89,56 +185,46 @@ export default function CardQuizClient({
       })
 
       if (error) {
-        setResult({
-          passed: false,
-          score: 0,
-          total: questions.length,
-          graded: [],
-        })
-        // Store the error message for display
-        setResult((prev) => ({
-          ...prev!,
-          _rpcError: error.message,
-        }))
+        setRpcError(error.message)
         return
       }
 
-      const rpcData = data as unknown as {
-        passed: boolean
-        score: number
-        total: number
-        correct: number
-        graded?: GradedAnswer[]
-        credited?: string
-      }
-
-      setResult({
-        passed: rpcData.passed,
-        score: rpcData.score,
-        total: rpcData.total,
-        graded: rpcData.graded ?? [],
-      })
-    } catch {
-      setResult({
-        passed: false,
-        score: 0,
-        total: questions.length,
-        graded: [],
-      })
+      const rpcData = data as unknown as SubmitQuizResponse
+      setResult(rpcData)
+      router.refresh()
+    } catch (err) {
+      setRpcError(
+        err instanceof Error ? err.message : "Failed to submit quiz."
+      )
     } finally {
       setSubmitting(false)
     }
-  }, [card.course_id, answers, questions.length])
+  }, [card.course_id, answers, router])
 
-  const paragraphs = card.body_md.split("\n\n").filter((p) => p.trim().length > 0)
+  const handleRetake = useCallback(() => {
+    setResult(null)
+    setRpcError(null)
+    setAnswers({})
+    setCurrentQuestionIndex(0)
+    router.refresh()
+  }, [router])
 
-  const rpcError = result?._rpcError ?? null
+  const paragraphs = card.body_md
+    .split("\n\n")
+    .filter((p) => p.trim().length > 0)
+
+  const optionItems: QuizOption[] = Array.isArray(currentQuestion?.options)
+    ? (currentQuestion.options as QuizOption[])
+    : []
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <Link href={`/learn`} className="text-sm text-muted-foreground hover:text-primary transition-colors">
-          ← Back to courses
+        <Link
+          href="/dashboard/learn"
+          className="text-sm text-muted-foreground hover:text-primary transition-colors"
+        >
+          ← Back to learning streams
         </Link>
         <div>
           <h1 className="text-2xl font-bold">{card.title}</h1>
@@ -148,43 +234,51 @@ export default function CardQuizClient({
         </div>
       </div>
 
+      {rpcError && (
+        <p className="text-sm font-medium text-destructive">{rpcError}</p>
+      )}
+      {statusMessage && (
+        <p className="text-sm font-medium text-emerald-600">{statusMessage}</p>
+      )}
+
       {/* Card content */}
       <Card>
-        <CardContent className="prose prose-sm max-w-none">
+        <CardContent className="pt-6 prose prose-sm max-w-none">
           {paragraphs.map((p, i) => (
-            <p key={i} className="mb-4 text-foreground">{p}</p>
+            <p key={i} className="mb-4 last:mb-0 text-foreground">
+              {p}
+            </p>
           ))}
         </CardContent>
-        <CardFooter className="flex justify-between items-center pt-4">
-          {!isCardComplete && userRole !== "reviewer" && userRole !== "admin" ? (
+        <CardFooter className="flex flex-wrap justify-between items-center gap-2 pt-4">
+          {!isCardComplete && userRole === "member" ? (
             <Button
-              onClick={async () => {
-                const supabase = createClient()
-                await supabase.rpc("mark_card_complete", { p_card_id: card.id })
-                onCardComplete?.()
-              }}
+              type="button"
+              onClick={handleMarkComplete}
               variant="outline"
-              disabled={submitting}
+              disabled={actionBusy || submitting}
             >
               <Play className="mr-2 h-4 w-4" />
               Mark Complete
             </Button>
+          ) : isCardComplete ? (
+            <span className="inline-flex items-center gap-1.5 text-sm text-emerald-600">
+              <CheckCircle2 className="h-4 w-4" />
+              Card completed
+            </span>
           ) : null}
-          {userRole === "reviewer" || userRole === "admin" ? (
+
+          {userRole === "admin" && (
             <Button
-              onClick={async () => {
-                const supabase = createClient()
-                await supabase.rpc("submit_content_for_review", {
-                  p_id: card.id,
-                  p_type: "card",
-                })
-              }}
+              type="button"
+              onClick={handleSubmitForReview}
               variant="outline"
               size="sm"
+              disabled={actionBusy}
             >
               Submit for Review
             </Button>
-          ) : null}
+          )}
         </CardFooter>
       </Card>
 
@@ -194,37 +288,26 @@ export default function CardQuizClient({
           <CardHeader>
             <CardTitle>Content Review</CardTitle>
             <CardDescription>
-              Approve or request changes to this draft card
+              Approve or request changes for this card
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent>
             <div className="flex items-center gap-2">
               <Button
-                onClick={async () => {
-                  const supabase = createClient()
-                  await supabase.rpc("review_content", {
-                    p_id: card.id,
-                    p_type: "card",
-                    p_decision: "approved",
-                  })
-                }}
+                type="button"
+                onClick={() => handleReviewDecision("approved")}
                 variant="default"
                 size="sm"
+                disabled={actionBusy}
               >
                 Approve
               </Button>
               <Button
-                onClick={async () => {
-                  const supabase = createClient()
-                  await supabase.rpc("review_content", {
-                    p_id: card.id,
-                    p_type: "card",
-                    p_decision: "changes_requested",
-                    p_notes: "Please revise content before approval.",
-                  })
-                }}
+                type="button"
+                onClick={() => handleReviewDecision("changes_requested")}
                 variant="destructive"
                 size="sm"
+                disabled={actionBusy}
               >
                 Request Changes
               </Button>
@@ -239,42 +322,45 @@ export default function CardQuizClient({
             <CardTitle>
               {result.passed ? "Quiz Passed" : "Quiz Not Passed"}
             </CardTitle>
-            {rpcError && (
-              <CardDescription className="text-destructive">
-                {rpcError}
-              </CardDescription>
-            )}
             <CardDescription>
               {result.passed
-                ? `You scored ${result.score.toFixed(0)}% — CPD credited.`
-                : `You scored ${result.score.toFixed(0)}%. Reach the pass mark to earn CPD hours.`}
+                ? `You scored ${result.score.toFixed(0)}% (pass mark ${result.pass_mark}%)${
+                    result.credited
+                      ? " — CPD points credited to your ledger."
+                      : " — already credited for this course."
+                  }`
+                : `You scored ${result.score.toFixed(0)}% (pass mark ${result.pass_mark}%). Reach the pass mark to earn CPD hours.`}
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {result.passed && result.graded?.length > 0 ? (
+            {result.passed && result.results && result.results.length > 0 ? (
               <div className="space-y-3">
-                <h3 className="text-sm font-medium text-foreground">Answer Review</h3>
-                {result.graded.map((g) => (
+                <h3 className="text-sm font-medium text-foreground">
+                  Answer Review
+                </h3>
+                {result.results.map((item, idx) => (
                   <div
-                    key={g.question_id}
+                    key={`${item.question_id}-${idx}`}
                     className="flex items-start gap-3 p-3 rounded-lg border border-muted/50 bg-muted/50"
                   >
                     <div className="shrink-0">
-                      {g.correct ? (
-                        <span className="text-green-600">✓</span>
+                      {item.correct ? (
+                        <span className="text-emerald-600">✓</span>
                       ) : (
                         <span className="text-destructive">✗</span>
                       )}
                     </div>
-                    <div className="flex-1 text-sm">
+                    <div className="flex-1 text-sm space-y-1">
                       <p className="text-foreground">
-                        {g.correct_option_id
-                          ? `Selected: ${g.selected} — Correct: ${g.correct_option_id}`
-                          : `Selected: ${g.selected ?? "none"}`}
+                        Question {idx + 1}:{" "}
+                        {item.correct ? "Correct" : "Incorrect"}
+                        {item.correct_option_id
+                          ? ` (Answer: ${item.correct_option_id})`
+                          : ""}
                       </p>
-                      {g.explanation && (
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {g.explanation}
+                      {item.explanation && (
+                        <p className="text-xs text-muted-foreground">
+                          {item.explanation}
                         </p>
                       )}
                     </div>
@@ -288,36 +374,32 @@ export default function CardQuizClient({
               </p>
             )}
           </CardContent>
-          <CardFooter>
-            <div className="flex items-center justify-between">
-              <Button onClick={() => router.refresh()} variant="outline">
-                <Clock className="mr-2 h-4 w-4" />
-                Retake quiz
-              </Button>
-              <Link href="/dashboard/ledger">
-                <Button>View ledger</Button>
-              </Link>
-            </div>
+          <CardFooter className="flex items-center justify-between gap-2">
+            <Button type="button" onClick={handleRetake} variant="outline">
+              <Clock className="mr-2 h-4 w-4" />
+              Retake quiz
+            </Button>
+            <Link href="/dashboard/ledger">
+              <Button type="button">View ledger</Button>
+            </Link>
           </CardFooter>
         </Card>
-      ) : (
+      ) : hasQuestions && currentQuestion ? (
         <>
-          <h2 className="text-lg font-semibold mb-4">Quiz</h2>
+          <h2 className="text-lg font-semibold">Quiz</h2>
           <Card>
             <CardHeader>
               <CardTitle>
-                Question {currentQuestionIndex + 1} of {questions.length}
+                Question {safeIndex + 1} of {questions.length}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-foreground">{currentQuestion.prompt}</p>
               <div className="space-y-2">
-                {(Array.isArray(currentQuestion.options)
-                  ? (currentQuestion.options as QuizOption[])
-                  : []
-                ).map((option) => (
+                {optionItems.map((option) => (
                   <Button
                     key={option.id}
+                    type="button"
                     variant={
                       answers[currentQuestion.id] === option.id
                         ? "default"
@@ -333,32 +415,31 @@ export default function CardQuizClient({
               </div>
             </CardContent>
             <CardFooter className="flex justify-between">
-              {currentQuestionIndex > 0 && (
+              {safeIndex > 0 ? (
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={() => setCurrentQuestionIndex((p) => p - 1)}
                   disabled={submitting}
                 >
                   Previous
                 </Button>
+              ) : (
+                <div />
               )}
               {isLast ? (
                 <Button
+                  type="button"
                   onClick={handleSubmitQuiz}
-                  disabled={
-                    submitting ||
-                    !answers[currentQuestion.id]
-                  }
+                  disabled={submitting || !answers[currentQuestion.id]}
                 >
                   {submitting ? "Submitting..." : "Submit Quiz"}
                 </Button>
               ) : (
                 <Button
+                  type="button"
                   onClick={handleNext}
-                  disabled={
-                    submitting ||
-                    !answers[currentQuestion.id]
-                  }
+                  disabled={submitting || !answers[currentQuestion.id]}
                 >
                   Next
                 </Button>
@@ -366,6 +447,12 @@ export default function CardQuizClient({
             </CardFooter>
           </Card>
         </>
+      ) : (
+        <Card>
+          <CardContent className="pt-6 text-sm text-muted-foreground">
+            No quiz questions available for this course yet.
+          </CardContent>
+        </Card>
       )}
     </div>
   )

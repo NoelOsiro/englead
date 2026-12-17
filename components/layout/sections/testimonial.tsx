@@ -50,7 +50,7 @@ const workflowList: WorkflowProps[] = [
 
 export const TestimonialSection = () => {
   return (
-    <section id="testimonials" className="container py-24 sm:py-32">
+    <section id="testimonials" className="container mx-auto py-24 sm:py-32">
       <div className="mb-8 text-center">
         <h2 className="mb-2 text-lg text-primary tracking-wider">
           How the ledger works

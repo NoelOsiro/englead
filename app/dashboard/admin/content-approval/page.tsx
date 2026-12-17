@@ -54,11 +54,12 @@ export default function ContentApprovalQueue() {
   const [submitting, setSubmitting] = useState<Record<string, boolean>>({})
 
     const supabase = createClient()
-    const supabaseAny = supabase as any
 
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const supabaseAny = supabase as any
       const [awaitingRes, reviewedRes] = await Promise.all([
         supabaseAny.from("content_awaiting_review").select("*").order("created_at", { ascending: false }),
         supabaseAny.from("content_review_queue").select("*").order("reviewed_at", { ascending: false }),

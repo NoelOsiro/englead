@@ -37,6 +37,7 @@ export default function LedgerVerification() {
   const loadData = useCallback(async () => {
     setLoading(true)
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const supabaseAny = supabase as any
       const { data, error } = await supabaseAny
         .from("pending_cpd_entries")

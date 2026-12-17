@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const FooterSection = () => {
   return (
-    <footer id="footer" className="container py-24 sm:py-32">
+    <footer id="footer" className="container mx-auto py-24 sm:py-32">
       <div className="rounded-2xl border border-secondary bg-card p-10">
         <div className="grid grid-cols-2 gap-x-12 gap-y-8 md:grid-cols-4 xl:grid-cols-6">
           <div className="col-span-full xl:col-span-2">

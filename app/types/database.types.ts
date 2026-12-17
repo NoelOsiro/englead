@@ -425,6 +425,7 @@ export type Database = {
         Row: {
           accent_color: string
           created_at: string
+          display_name: string | null
           id: string
           is_default: boolean
           logo_url: string | null
@@ -437,6 +438,7 @@ export type Database = {
         Insert: {
           accent_color?: string
           created_at?: string
+          display_name?: string | null
           id?: string
           is_default?: boolean
           logo_url?: string | null
@@ -448,6 +450,7 @@ export type Database = {
         Update: {
           accent_color?: string
           created_at?: string
+          display_name?: string | null
           id?: string
           is_default?: boolean
           logo_url?: string | null

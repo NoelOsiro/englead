@@ -63,7 +63,6 @@ export default async function AdminPage() {
             <Button
               asChild
               className="w-full"
-              onClick={() => {}}
             >
               <Link href="/dashboard/admin/compliance">
                 View Compliance & Analytics

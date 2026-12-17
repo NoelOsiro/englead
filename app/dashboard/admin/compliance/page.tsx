@@ -80,6 +80,7 @@ export default async function CompliancePage() {
   let complianceData: MemberCompliance[] = []
   let complianceError: string | null = null
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const supabaseAny = supabase as any
 
   const { data: complianceRaw, error: complianceErr } = await supabaseAny

@@ -10,9 +10,9 @@ import { Landmark } from "lucide-react";
 
 export const CommunitySection = () => {
   return (
-    <section id="community" className="py-12">
+    <section id="community" className="py-12 mx-auto sm:py-20">
       <hr className="border-secondary" />
-      <div className="container py-20 sm:py-20">
+      <div className="container mx-auto py-20 sm:py-20">
         <div className="mx-auto lg:w-[60%]">
           <Card className="flex flex-col items-center justify-center border-none bg-background text-center shadow-none">
             <CardHeader>

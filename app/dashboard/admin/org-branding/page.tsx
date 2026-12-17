@@ -2,10 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { createClient } from "@/lib/supabase/client"
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle, CheckCircle2 } from "lucide-react"
 
 type OrgBranding = {
   logo_url: string | null
@@ -14,7 +21,7 @@ type OrgBranding = {
   display_name: string | null
 }
 
-function csvEscape(value: string | null | undefined): string {
+function csvEscape(value: string | number | null | undefined): string {
   if (value === null || value === undefined) return ""
   const str = String(value)
   if (/[",\n\r]/.test(str)) {
@@ -25,10 +32,12 @@ function csvEscape(value: string | null | undefined): string {
 
 function downloadCsv(filename: string, headers: string[], rows: string[][]) {
   const csvContent = [
-    headers.join(","),
+    headers.map((h) => csvEscape(h)).join(","),
     ...rows.map((row) => row.join(",")),
-  ].join("\n")
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" })
+  ].join("\r\n")
+  const blob = new Blob(["\uFEFF" + csvContent], {
+    type: "text/csv;charset=utf-8;",
+  })
   const url = URL.createObjectURL(blob)
   const link = document.createElement("a")
   link.setAttribute("href", url)
@@ -48,46 +57,45 @@ type ComplianceRow = {
   status: string
 }
 
-type LedgerRow = {
-  member: string
-  title: string
-  points: number
-  hours: number
-  status: string
-  date: string
-}
-
 export default function OrgBrandingPage() {
-  const [org, setOrg] = useState<OrgBranding | null>(null)
+  const [org, setOrg] = useState<OrgBranding>({
+    logo_url: "",
+    primary_color: "#14B8A6",
+    accent_color: "#F59E0B",
+    display_name: "",
+  })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [savedNotice, setSavedNotice] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [brandingPending, setBrandingPending] = useState(false)
   const [complianceData, setComplianceData] = useState<ComplianceRow[]>([])
-  const [ledgerData, setLedgerData] = useState<LedgerRow[]>([])
 
   const supabase = createClient()
 
   const loadOrg = useCallback(async () => {
     setLoading(true)
+    setError(null)
     try {
-      const { data, error } = await supabase
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const supabaseAny = supabase as any
+      const { data, error: queryError } = await supabaseAny
         .from("orgs")
-        .select("logo_url, primary_color, accent_color, display_name, name, slug")
+        .select("logo_url, primary_color, accent_color, display_name")
         .eq("is_default", true)
         .maybeSingle()
 
-      if (error) {
-        if (error.code === "42703" || error.message?.includes("logo_url")) {
-          setBrandingPending(true)
-        } else {
-          setError(error.message)
-        }
-      } else {
-        setOrg((data as OrgBranding | null) ?? null)
+      if (queryError) {
+        setError(queryError.message)
+      } else if (data) {
+        setOrg({
+          logo_url: (data.logo_url as string | null) ?? "",
+          primary_color: (data.primary_color as string | null) ?? "#14B8A6",
+          accent_color: (data.accent_color as string | null) ?? "#F59E0B",
+          display_name: (data.display_name as string | null) ?? "",
+        })
       }
-    } catch {
-      setBrandingPending(true)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
     } finally {
       setLoading(false)
     }
@@ -95,6 +103,7 @@ export default function OrgBrandingPage() {
 
   const loadReportData = useCallback(async () => {
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const supabaseAny = supabase as any
       const { data: compliance } = await supabaseAny
         .from("member_compliance")
@@ -111,7 +120,7 @@ export default function OrgBrandingPage() {
         )
       }
     } catch {
-      // Silent - data will be empty for CSV
+      // Keep export button disabled when compliance view is unavailable
     }
   }, [supabase])
 
@@ -124,22 +133,26 @@ export default function OrgBrandingPage() {
   }, [loadOrg, loadReportData])
 
   const handleSave = async () => {
-    if (!org) return
     setSaving(true)
+    setError(null)
+    setSavedNotice(null)
     try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const supabaseAny = supabase as any
-      const { error } = await supabaseAny
+      const { error: updateError } = await supabaseAny
         .from("orgs")
         .update({
-          logo_url: org.logo_url,
-          primary_color: org.primary_color,
-          accent_color: org.accent_color,
-          display_name: org.display_name,
+          logo_url: org.logo_url?.trim() || null,
+          primary_color: org.primary_color || null,
+          accent_color: org.accent_color || null,
+          display_name: org.display_name?.trim() || null,
         })
         .eq("is_default", true)
 
-      if (error) {
-        setError(error.message)
+      if (updateError) {
+        setError(updateError.message)
+      } else {
+        setSavedNotice("Organization branding saved.")
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -165,23 +178,21 @@ export default function OrgBrandingPage() {
         </div>
       )}
 
-      {!loading && brandingPending && (
-        <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-          <AlertTriangle className="h-5 w-5 text-yellow-600 shrink-0 mb-2" />
-          <h3 className="font-semibold text-yellow-900">Branding Columns Pending Migration</h3>
-          <p className="text-sm text-yellow-800">
-            The `orgs` table does not yet have branding columns (`logo_url`, `primary_color`, `accent_color`, `display_name`).
-            Apply the Phase 2 migration to enable organisation branding configuration.
-          </p>
-        </div>
-      )}
-
-      {!loading && !brandingPending && (
+      {!loading && (
         <>
           {error && (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-4">
-              <AlertTriangle className="h-5 w-5 text-red-600 shrink-0 mb-2" />
-              <p className="text-sm text-red-800">{error}</p>
+            <div className="rounded-lg border border-destructive/40 bg-destructive/10 p-4 flex items-start gap-3">
+              <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
+              <p className="text-sm text-destructive">{error}</p>
+            </div>
+          )}
+
+          {savedNotice && (
+            <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4 flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+              <p className="text-sm text-emerald-700 dark:text-emerald-400">
+                {savedNotice}
+              </p>
             </div>
           )}
 
@@ -193,71 +204,83 @@ export default function OrgBrandingPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <label htmlFor="display_name" className="text-sm font-medium text-muted-foreground">
+                  <label
+                    htmlFor="display_name"
+                    className="text-sm font-medium text-muted-foreground"
+                  >
                     Display Name
                   </label>
                   <Input
                     id="display_name"
-                    value={org?.display_name ?? ""}
-                    onChange={(e) =>
-                      setOrg((prev) => (prev ? { ...prev, display_name: e.target.value } : null))
-                    }
+                    value={org.display_name ?? ""}
+                    onChange={(e) => {
+                      setSavedNotice(null)
+                      setOrg((prev) => ({ ...prev, display_name: e.target.value }))
+                    }}
                     placeholder="e.g. Institution of Engineers of Kenya"
                     disabled={saving}
                   />
                 </div>
                 <div className="space-y-2">
-                  <label htmlFor="logo_url" className="text-sm font-medium text-muted-foreground">
+                  <label
+                    htmlFor="logo_url"
+                    className="text-sm font-medium text-muted-foreground"
+                  >
                     Logo URL
                   </label>
                   <Input
                     id="logo_url"
                     type="url"
-                    value={org?.logo_url ?? ""}
-                    onChange={(e) =>
-                      setOrg((prev) => (prev ? { ...prev, logo_url: e.target.value } : null))
-                    }
+                    value={org.logo_url ?? ""}
+                    onChange={(e) => {
+                      setSavedNotice(null)
+                      setOrg((prev) => ({ ...prev, logo_url: e.target.value }))
+                    }}
                     placeholder="https://example.com/logo.png"
                     disabled={saving}
                   />
                 </div>
                 <div className="grid gap-4 grid-cols-2">
                   <div className="space-y-2">
-                    <label htmlFor="primary_color" className="text-sm font-medium text-muted-foreground">
+                    <label
+                      htmlFor="primary_color"
+                      className="text-sm font-medium text-muted-foreground"
+                    >
                       Primary Color
                     </label>
                     <Input
                       id="primary_color"
                       type="color"
-                      value={org?.primary_color ?? "#14B8A6"}
-                      onChange={(e) =>
-                        setOrg((prev) => (prev ? { ...prev, primary_color: e.target.value } : null))
-                      }
+                      value={org.primary_color || "#14B8A6"}
+                      onChange={(e) => {
+                        setSavedNotice(null)
+                        setOrg((prev) => ({ ...prev, primary_color: e.target.value }))
+                      }}
                       disabled={saving}
                     />
                   </div>
                   <div className="space-y-2">
-                    <label htmlFor="accent_color" className="text-sm font-medium text-muted-foreground">
+                    <label
+                      htmlFor="accent_color"
+                      className="text-sm font-medium text-muted-foreground"
+                    >
                       Accent Color
                     </label>
                     <Input
                       id="accent_color"
                       type="color"
-                      value={org?.accent_color ?? "#F59E0B"}
-                      onChange={(e) =>
-                        setOrg((prev) => (prev ? { ...prev, accent_color: e.target.value } : null))
-                      }
+                      value={org.accent_color || "#F59E0B"}
+                      onChange={(e) => {
+                        setSavedNotice(null)
+                        setOrg((prev) => ({ ...prev, accent_color: e.target.value }))
+                      }}
                       disabled={saving}
                     />
                   </div>
                 </div>
               </CardContent>
               <CardFooter>
-                <Button
-                  variant="default"
-                  onClick={handleSave}
-                  disabled={saving || !org}
-                >
+                <Button variant="default" onClick={handleSave} disabled={saving}>
                   {saving ? "Saving..." : "Save Branding"}
                 </Button>
               </CardFooter>
@@ -276,12 +299,18 @@ export default function OrgBrandingPage() {
                     onClick={() => {
                       downloadCsv(
                         "iek-member-compliance.csv",
-                        ["Member Name", "Reg. No.", "Verified Points", "Annual Target", "Status"],
+                        [
+                          "Member Name",
+                          "Reg. No.",
+                          "Verified Points",
+                          "Annual Target",
+                          "Status",
+                        ],
                         complianceData.map((c) => [
                           csvEscape(c.name),
                           csvEscape(c.reg_no),
-                          String(c.points),
-                          String(c.target),
+                          csvEscape(c.points),
+                          csvEscape(c.target),
                           csvEscape(c.status),
                         ])
                       )
@@ -289,27 +318,6 @@ export default function OrgBrandingPage() {
                     disabled={complianceData.length === 0}
                   >
                     Export Member Compliance
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      downloadCsv(
-                        "iek-cpd-ledger.csv",
-                        ["Member ID", "Title", "Points", "Hours", "Status", "Date"],
-                        ledgerData.map((l) => [
-                          csvEscape(l.member),
-                          csvEscape(l.title),
-                          String(l.points),
-                          String(l.hours),
-                          csvEscape(l.status),
-                          csvEscape(l.date),
-                        ])
-                      )
-                    }}
-                    disabled={ledgerData.length === 0}
-                  >
-                    Export CPD Ledger
                   </Button>
                 </div>
                 <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground">
