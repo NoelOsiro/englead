@@ -22,6 +22,7 @@ export const FooterSection = () => {
             <Link href="/platform" className="opacity-60 hover:opacity-100">Overview</Link>
             <Link href="/how-it-works" className="opacity-60 hover:opacity-100">How it works</Link>
             <Link href="/cpd-ledger" className="opacity-60 hover:opacity-100">CPD ledger</Link>
+            <Link href="/insights" className="opacity-60 hover:opacity-100">Skills insights</Link>
           </div>
 
           <div className="flex flex-col gap-2">

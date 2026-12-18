@@ -1,5 +1,5 @@
 "use client";
-import { BookOpen, ChevronsDown, ListChecks, Menu, Route } from "lucide-react";
+import { BookOpen, ChevronsDown, ListChecks, Menu, Radar, Route } from "lucide-react";
 import React from "react";
 import {
   Sheet,
@@ -62,6 +62,12 @@ const platformLinks: FeatureProps[] = [
     icon: ListChecks,
     title: "The CPD ledger",
     description: "Calculated points and an auditable history.",
+  },
+  {
+    href: "/insights",
+    icon: Radar,
+    title: "Skills insights",
+    description: "Strength profiles and CPD habits (planned).",
   },
 ];
 

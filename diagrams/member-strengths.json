@@ -1,0 +1,6 @@
+{"type":"radar","title":"A member's strength profile","subtitle":"Illustrative sample: how CPD and quiz results could map to competency areas","eyebrow":"Skills insights (planned)","motion":"reveal","max":100,"unit":"%","out":"../public/diagrams/member-strengths.html",
+ "axes":["Contracts & Law","Government & Policy","Ethics & Society","Finance & Economics","International","Leadership"],
+ "series":[
+  {"name":"Sample member","values":[82,64,76,48,35,70],"focal":true},
+  {"name":"Cohort average","values":[60,58,66,52,44,55]},
+  {"name":"Target level","values":[75,75,75,75,75,75]}]}

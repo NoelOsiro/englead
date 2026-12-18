@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Bot, BookMarked, FileUp, Globe2, Landmark, PlugZap, Route } from "lucide-react"
 import { Callout, Section } from "@/components/marketing/section"
 import { CtaBand } from "@/components/marketing/cta-band"
@@ -51,7 +52,7 @@ export default function RoadmapPage() {
       <Section title="Planned" intro="These are intentions, not commitments, and none are available yet.">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <FeatureCard icon={FileUp} status="planned" title="Evidence uploads">Attach certificates to logged activity, with assisted extraction of the details for reviewers to confirm.</FeatureCard>
-          <FeatureCard icon={Bot} status="planned" title="AI tutor">Answers drawn only from approved course content, with citations back to the cards.</FeatureCard>
+          <FeatureCard icon={Bot} status="planned" title="AI tutor and insights">Answers drawn only from approved course content, plus strength profiles. <Link href="/insights" className="font-medium text-primary hover:underline">Preview the insights</Link>.</FeatureCard>
           <FeatureCard icon={Route} status="planned" title="CE Pathway">Portfolio workflows and mentor matching for engineers working toward Consulting Engineer status.</FeatureCard>
           <FeatureCard icon={Landmark} status="planned" title="Finance & Economics">A further stream on project finance and commercial viability.</FeatureCard>
           <FeatureCard icon={Globe2} status="planned" title="International Competitiveness">A stream on global standards and cross-border practice.</FeatureCard>

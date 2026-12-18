@@ -54,6 +54,23 @@ export default function PlatformPage() {
         </div>
       </Section>
 
+      <Section title="The stack, layer by layer" intro="A simple plan: identity and data at the base, the learning and CPD core in the middle, and planned insights on top.">
+        <DiagramFrame
+          name="platform-layers"
+          title="Animated layer diagram of the platform"
+          caption="Learning and CPD is the core. Insights are planned and built on approved content and verified records."
+          className="h-[400px] sm:h-[480px]"
+        />
+      </Section>
+
+      <Section title="Connects to what you already use" intro="Sign-in works today. Evidence and registry connections are planned and depend on what partner systems allow.">
+        <DiagramFrame
+          name="integrations"
+          title="Animated integration map around the CPD ledger"
+          caption="Google and email sign-in are live. Certificate uploads and an EBK registry sync are planned, and the registry link only if an interface is available."
+        />
+      </Section>
+
       <Section title="Built on trust" intro="A CPD record is only useful if people can rely on it.">
         <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">
           {[

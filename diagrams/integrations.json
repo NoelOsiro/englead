@@ -1,0 +1,7 @@
+{"type":"dp-integration","title":"How EngLead connects","subtitle":"What is live and what is planned, around one CPD ledger","eyebrow":"Integrations","motion":"trace","out":"../public/diagrams/integrations.html",
+ "stages":[
+  {"label":"Sources","plain":true,"kind":"external","items":[{"id":"google","label":"Google","sub":"Sign-in"},{"id":"email","label":"Email","sub":"Sign-in"},{"id":"certs","label":"Certificates","sub":"Planned"},{"id":"ebk","label":"EBK registry","sub":"Planned, if available"}]},
+  {"label":"Integration","items":[{"id":"oauth","label":"Secure sign-in","sub":"Live"},{"id":"upload","label":"Evidence upload","sub":"Planned"},{"id":"sync","label":"Registry sync","sub":"Planned"}]},
+  {"label":"Platform","items":[{"id":"ledger","label":"EngLead CPD ledger","focal":true}]},
+  {"label":"Used by","plain":true,"items":[{"id":"member","label":"Member dashboard","sub":"Live"},{"id":"inst","label":"Institution dashboards","sub":"Live"},{"id":"insights","label":"Skills insights","sub":"Planned"}]}],
+ "edges":[["google","oauth"],["email","oauth"],["certs","upload"],["ebk","sync"],["oauth","ledger","","primary"],["upload","ledger"],["sync","ledger"],["ledger","member","","primary"],["ledger","inst"],["ledger","insights"]]}

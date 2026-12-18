@@ -20,5 +20,9 @@ $SC render diagrams/platform-architecture.json
 | streams-structure | /streams |
 | content-approval | /for-institutions |
 | roadmap | /roadmap |
+| platform-layers | /platform |
+| integrations | /platform |
+| member-strengths | /insights |
+| cpd-effort | /insights |
 
 Keep the roadmap diagram in step with the Live and Planned lists on `/roadmap`.

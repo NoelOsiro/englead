@@ -1,0 +1,7 @@
+{"type":"layers","title":"The platform, layer by layer","subtitle":"What is built today and what is planned on top","eyebrow":"Platform plan","motion":"reveal","out":"../public/diagrams/platform-layers.html",
+ "layers":[
+  {"label":"Experience","sub":"What people use","items":["Member app","Admin dashboard","Public site"]},
+  {"label":"Learning and CPD","sub":"The core of the product","focal":true,"items":["Courses and quizzes","CPD rules","Verification","Awards"]},
+  {"label":"Insights (planned)","sub":"Built on approved content and verified records","kind":"muted","items":["Skills profile","AI tutor","Evidence reading"]},
+  {"label":"Data and security","sub":"Who can see what","items":["Postgres","Row-level security","File storage"]},
+  {"label":"Identity","sub":"Who you are","items":["Sign-in","Roles","Organisations"]}]}
