@@ -1,0 +1,2 @@
+{"type":"process","title":"From first login to CPD on record","subtitle":"Five steps, and the system does the bookkeeping","eyebrow":"How it works","motion":"step","out":"../public/diagrams/how-it-works.html",
+ "steps":[{"label":"Sign in","sub":"Google or email"},{"label":"Learn","sub":"Short cards"},{"label":"Take the quiz","sub":"Pass mark applies"},{"label":"Earn CPD","focal":true,"sub":"Ledger entry added"},{"label":"Stay on track","sub":"Points vs target"}]}

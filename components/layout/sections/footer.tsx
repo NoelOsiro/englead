@@ -19,23 +19,25 @@ export const FooterSection = () => {
 
           <div className="flex flex-col gap-2">
             <h3 className="text-lg font-bold">Platform</h3>
-            <Link href="#benefits" className="opacity-60 hover:opacity-100">CPD foundation</Link>
-            <Link href="#services" className="opacity-60 hover:opacity-100">MVP streams</Link>
-            <Link href="#team" className="opacity-60 hover:opacity-100">How it works</Link>
+            <Link href="/platform" className="opacity-60 hover:opacity-100">Overview</Link>
+            <Link href="/how-it-works" className="opacity-60 hover:opacity-100">How it works</Link>
+            <Link href="/cpd-ledger" className="opacity-60 hover:opacity-100">CPD ledger</Link>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <h3 className="text-lg font-bold">Explore</h3>
+            <Link href="/streams" className="opacity-60 hover:opacity-100">CPD streams</Link>
+            <Link href="/for-institutions" className="opacity-60 hover:opacity-100">For institutions</Link>
+            <Link href="/roadmap" className="opacity-60 hover:opacity-100">Roadmap</Link>
+            <Link href="/faq" className="opacity-60 hover:opacity-100">FAQ</Link>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-lg font-bold">Your account</h3>
+            <Link href="/get-started" className="opacity-60 hover:opacity-100">Get started</Link>
             <Link href="/sign-up" className="opacity-60 hover:opacity-100">Create account</Link>
             <Link href="/sign-in" className="opacity-60 hover:opacity-100">Sign in</Link>
             <Link href="/dashboard" className="opacity-60 hover:opacity-100">Dashboard</Link>
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <h3 className="text-lg font-bold">Information</h3>
-            <Link href="#faq" className="opacity-60 hover:opacity-100">CPD FAQ</Link>
-            <Link href="#roadmap" className="opacity-60 hover:opacity-100">MVP and roadmap</Link>
-            <Link href="#contact" className="opacity-60 hover:opacity-100">Getting started</Link>
           </div>
         </div>
 

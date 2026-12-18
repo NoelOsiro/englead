@@ -1,0 +1,8 @@
+{"type":"state","title":"Life of a CPD entry","subtitle":"Entries are never edited in place; only their review status changes","eyebrow":"CPD ledger","motion":"trace","out":"../public/diagrams/ledger-lifecycle.html",
+ "nodes":[
+  {"id":"s","shape":"start","row":0,"col":0},
+  {"id":"pending","label":"Pending","sub":"Awaiting review","row":0,"col":1},
+  {"id":"verified","label":"Verified","sub":"Counts toward target","focal":true,"row":0,"col":2},
+  {"id":"rejected","label":"Rejected","sub":"Kept for the record","kind":"muted","row":1,"col":2},
+  {"id":"course","label":"Course passed","sub":"Credited by the system","kind":"input","row":1,"col":0}],
+ "edges":[["s","pending","member logs activity"],["pending","verified","reviewer verifies","primary"],["pending","rejected","reviewer rejects"],["course","verified","quiz passed"]]}

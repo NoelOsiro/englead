@@ -1,0 +1,6 @@
+{"type":"tree","title":"How learning is organised","subtitle":"Streams hold courses; passing a course credits CPD","eyebrow":"CPD streams","motion":"reveal","out":"../public/diagrams/streams-structure.html",
+ "root":{"label":"Learning stream","sub":"Contracts, Policy, Ethics","children":[
+  {"label":"Course","sub":"Hours and pass mark","children":[
+    {"label":"Learning cards","sub":"Short reads"},
+    {"label":"Quiz","sub":"Graded on the server","children":[{"label":"CPD credit","sub":"Verified entry","focal":true}]}]},
+  {"label":"More courses","kind":"muted"}]}}

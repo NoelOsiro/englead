@@ -43,8 +43,8 @@ const phases: PhaseProps[] = [
       "Professional Ethics",
       "SME-reviewed educational content",
     ],
-    buttonText: "Explore the platform",
-    href: "#services",
+    buttonText: "Explore the streams",
+    href: "/streams",
   },
   {
     title: "Planned later phases",
@@ -57,8 +57,8 @@ const phases: PhaseProps[] = [
       "External integrations, subject to availability",
       "Contract Clause Checker, subject to legal review",
     ],
-    buttonText: "Read the FAQ",
-    href: "#faq",
+    buttonText: "See the roadmap",
+    href: "/roadmap",
   },
 ];
 

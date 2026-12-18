@@ -1,0 +1,2 @@
+{"type":"process","title":"Where EngLead is heading","subtitle":"What is live today, and what is planned","eyebrow":"Roadmap","motion":"step","out":"../public/diagrams/roadmap.html",
+ "steps":[{"label":"Foundation","sub":"Live: identity, ledger"},{"label":"Learning","sub":"Live: cards, quizzes"},{"label":"Oversight","focal":true,"sub":"Live: admin tools"},{"label":"Evidence","sub":"Planned"},{"label":"AI tutor","sub":"Planned"},{"label":"CE Pathway","sub":"Planned"}]}

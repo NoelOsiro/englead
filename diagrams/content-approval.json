@@ -1,0 +1,9 @@
+{"type":"swimlane","title":"Nothing reaches members unreviewed","subtitle":"Content is approved by a reviewer before it is published","eyebrow":"For institutions","motion":"trace","out":"../public/diagrams/content-approval.html",
+ "lanes":[{"id":"admin","label":"Content admin"},{"id":"rev","label":"Reviewer"},{"id":"mem","label":"Members"}],
+ "nodes":[
+  {"id":"draft","label":"Write course","lane":"admin","col":0},
+  {"id":"submit","label":"Submit","lane":"admin","col":1},
+  {"id":"review","label":"Review","lane":"rev","col":2},
+  {"id":"ok","label":"Approved?","shape":"decision","lane":"rev","col":3},
+  {"id":"live","label":"Course goes live","focal":true,"lane":"mem","col":4}],
+ "edges":[["draft","submit"],["submit","review"],["review","ok"],["ok","live","yes","primary"],["ok","draft","changes"]]}

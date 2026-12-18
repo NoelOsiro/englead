@@ -1,0 +1,10 @@
+{"type":"architecture","title":"How EngLead fits together","subtitle":"One platform for learning, CPD records and institutional oversight","eyebrow":"Platform","dir":"LR","motion":"trace","out":"../public/diagrams/platform-architecture.html",
+ "nodes":[
+  {"id":"member","label":"Engineer","sub":"Learns and logs CPD","kind":"input","row":1,"col":0},
+  {"id":"admin","label":"IEK team","sub":"Admins and reviewers","kind":"input","row":2,"col":0},
+  {"id":"app","label":"EngLead app","sub":"Mobile-first web","tag":"WEB","focal":true,"row":1,"col":1},
+  {"id":"auth","label":"Secure sign-in","sub":"Role and organisation","kind":"security","row":0,"col":2},
+  {"id":"content","label":"Learning content","sub":"Streams, cards, quizzes","kind":"store","row":1,"col":2},
+  {"id":"ledger","label":"CPD ledger","sub":"Points and status","kind":"store","focal":true,"row":2,"col":2},
+  {"id":"rules","label":"CPD rules","sub":"Points and targets","kind":"store","row":2,"col":3}],
+ "edges":[["member","app","learn and log","primary"],["admin","app","review and verify"],["app","auth","sign in"],["app","content","read"],["app","ledger","credit CPD","primary"],["rules","ledger","sets points"]]}
